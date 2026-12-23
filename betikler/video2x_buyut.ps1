@@ -1,9 +1,11 @@
-# Video2X ile 2 kat buyutme (1080p -> 4K). Videolari video2x_buyut.bat uzerine surukleyin.
+# Video2X ile 2, 3 ya da 4 kat buyutme (4K'ya kadar). Videolari video2x_buyut.bat uzerine surukleyin.
 # Birden fazla video birakilirsa ayni anda en fazla 2 tanesi islenir.
-param([Parameter(ValueFromRemainingArguments = $true)][string[]]$Videolar)
+# Olcek sorulmasin diye: video2x_buyut.bat -Olcek 4 bolum.mkv   (0 = otomatik)
+[CmdletBinding(PositionalBinding = $false)]
+param([ValidateSet('0', '2', '3', '4')][string]$Olcek, [Parameter(ValueFromRemainingArguments = $true)][string[]]$Videolar)
 $AyniAnda = 2
 $kok = $PSScriptRoot
-$v2x = "$kok\tools\video2x"; $fp = "$kok\tools\ffmpeg\bin\ffprobe.exe"; $cikti = "$kok\output"; $gunluk = "$cikti\_video2x_gunluk"
+$v2x = "$kok\tools\video2x"; $fp = "$kok\tools\ffmpeg\bin\ffprobe.exe"; $ff = "$kok\tools\ffmpeg\bin\ffmpeg.exe"; $cikti = "$kok\output"; $gunluk = "$cikti\_video2x_gunluk"
 
 function Zamanlar($yol) {
   # Karelerin zamanlari, sirali. Oynaticinin gostermedigi (D isaretli) kareler sayilmaz
@@ -27,10 +29,21 @@ function Denetle($k, $c) {
     if ([math]::Abs(($c[$n] - $c[0]) - ($k[$n] - $k[0])) -gt 0.03) { return "$($n + 1). karede zaman tutmuyor, ortadan kare kaybi olabilir" }
   }
 }
+function Etiketle($yol, $yeni, $y) {
+  # Renk etiketi olmayan videoya etiket ekler, yeniden kodlamaz. Etiketsiz videoda oynatici tahmin eder ve
+  # buyutulmus eski (SD) videoda yanilabilir. Kaynak 576 satira kadarsa BT.601, degilse BT.709 varsayilir.
+  $m = if ($y -le 576) { 6 } else { 1 }
+  & $ff -nostdin -v error -y -i $yol -map 0 -c copy -bsf:v "h264_metadata=matrix_coefficients=${m}:colour_primaries=${m}:transfer_characteristics=$m" $yeni 2>$null
+  $LASTEXITCODE -eq 0
+}
 function Sure($sn) { $t = [TimeSpan]::FromSeconds([math]::Max(0, $sn)); '{0}:{1:00}:{2:00}' -f [int][math]::Floor($t.TotalHours), $t.Minutes, $t.Seconds }
 
-foreach ($g in "$v2x\video2x.exe", $fp) { if (-not (Test-Path -LiteralPath $g)) { Write-Host "[HATA] Bulunamadi: $g"; exit 1 } }
+foreach ($g in "$v2x\video2x.exe", $fp, $ff) { if (-not (Test-Path -LiteralPath $g)) { Write-Host "[HATA] Bulunamadi: $g"; exit 1 } }
 if (-not $Videolar) { $y = Read-Host 'Videoyu bu pencereye surukleyip Enter a basin'; $Videolar = @($y.Trim().Trim('"')) }
+$secim = $Olcek
+if (-not $secim) {
+  do { $secim = (Read-Host 'Olcek: 2, 3 ya da 4 yazin (Enter = otomatik, 4K ya en yakin)').Trim() } until ($secim -in '', '0', '2', '3', '4')
+}
 New-Item -ItemType Directory -Force $cikti, $gunluk | Out-Null
 
 $isler = @(); $hatali = 0; $no = 0
@@ -40,17 +53,21 @@ foreach ($v in $Videolar) {
   $y = [int]("$(& $fp -v error -select_streams v:0 -show_entries stream=height -of default=nw=1:nk=1 $d.FullName 2>$null | Select-Object -First 1)" -replace '\D', '')
   if ($y -eq 0) { Write-Host "[HATA] Video okunamadi: $($d.Name)"; $hatali++; continue }
   if ($y -gt 1200) { Write-Host "[HATA] Zaten buyuk (${y}p), atlandi: $($d.Name)"; $hatali++; continue }
+  $enCok = if ($y -le 600) { 4 } elseif ($y -le 800) { 3 } else { 2 }   # cikti en fazla 2400 satir
+  $kat = if ([int]"0$secim") { [int]$secim } else { $enCok }
+  if ($kat -gt $enCok) { Write-Host "[BILGI] ${y}p video icin x$kat fazla buyuk, x$enCok kullanilacak: $($d.Name)"; $kat = $enCok }
+  $renk = "$(& $fp -v error -select_streams v:0 -show_entries stream=color_space -of default=nw=1:nk=1 $d.FullName 2>$null | Select-Object -First 1)".Trim()
   $uz = if ($d.Extension -eq '.mkv') { '.mkv' } else { '.mp4' }
-  $ad = "$($d.BaseName)_video2x_x2"; $son = "$cikti\$ad$uz"
+  $ad = "$($d.BaseName)_video2x_x$kat"; $son = "$cikti\$ad$uz"
   if (Test-Path -LiteralPath $son) { Write-Host "[ATLANDI] Bu cikti zaten var: $son"; continue }
   if ($isler | Where-Object { $_.Son -eq $son }) { Write-Host "[ATLANDI] Ayni adli video listede: $($d.Name)"; continue }
-  Write-Host "Hazirlaniyor: $($d.Name)"
+  Write-Host "Hazirlaniyor: $($d.Name) (${y}p, x$kat)"
   $no++
-  $isler += [pscustomobject]@{ No = $no; Ad = $d.Name; Kaynak = $d.FullName; Son = $son; Yarim = "$cikti\$ad.yarim$uz"; Zaman = (Zamanlar $d.FullName); Kare = 0; Boy = $d.Length; Is = $null; Bas = $null; Log = "$gunluk\is$no" }
+  $isler += [pscustomobject]@{ No = $no; Ad = $d.Name; Kaynak = $d.FullName; Son = $son; Yarim = "$cikti\$ad.yarim$uz"; Etiketli = "$cikti\$ad.etiket$uz"; Kat = $kat; Satir = $y; Etiketsiz = ($renk -in '', 'unknown'); Zaman = (Zamanlar $d.FullName); Kare = 0; Boy = $d.Length * $(if ($kat -eq 2) { 10 } else { 35 }); Is = $null; Bas = $null; Log = "$gunluk\is$no" }
   $isler[-1].Kare = $isler[-1].Zaman.Count
 }
 if (-not $isler) { Write-Host 'Islenecek video yok.'; exit 1 }
-$bos = (Get-Item -LiteralPath $cikti).PSDrive.Free / 1GB; $gerek = [math]::Ceiling((($isler | Measure-Object Boy -Sum).Sum * 10) / 1GB) + 2
+$bos = (Get-Item -LiteralPath $cikti).PSDrive.Free / 1GB; $gerek = [math]::Ceiling(($isler | Measure-Object Boy -Sum).Sum / 1GB) + 2
 if ($bos -lt $gerek) { Write-Host ("[HATA] Disk yetmeyebilir: {0:F0} GB bos, yaklasik {1} GB gerekli." -f $bos, $gerek); exit 1 }
 
 # Is surerken bilgisayar uykuya gecmesin (ekran kapanabilir)
@@ -62,7 +79,7 @@ $sira = [Collections.Queue]::new(@($isler)); $acik = @(); $tamam = 0; $sonYazi =
 while ($sira.Count -or $acik) {
   while ($sira.Count -and $acik.Count -lt $AyniAnda) {
     $i = $sira.Dequeue()
-    $arg = "-i `"$($i.Kaynak)`" -o `"$($i.Yarim)`" -p realesrgan -s 2 --realesrgan-model realesr-animevideov3 -c libx264 -e crf=16 -e preset=medium"
+    $arg = "-i `"$($i.Kaynak)`" -o `"$($i.Yarim)`" -p realesrgan -s $($i.Kat) --realesrgan-model realesr-animevideov3 -c libx264 -e crf=16 -e preset=medium"
     $i.Is = Start-Process "$v2x\video2x.exe" -ArgumentList $arg -WorkingDirectory $v2x -NoNewWindow -PassThru -RedirectStandardOutput "$($i.Log).txt" -RedirectStandardError "$($i.Log).hata.txt"
     $null = $i.Is.Handle; $i.Bas = Get-Date; $acik += $i
     Write-Host "[BASLADI] $($i.No). $($i.Ad) ($($i.Kare) kare)"
@@ -73,8 +90,15 @@ while ($sira.Count -or $acik) {
     $c = if (Test-Path -LiteralPath $i.Yarim) { Zamanlar $i.Yarim } else { @() }
     $n = @($c).Count; $sorun = if ($kod -ne 0) { "Video2X hata verdi (kod $kod)" } else { Denetle $i.Zaman $c }
     if (-not $sorun) {
+      $notu = ''
+      if ($i.Etiketsiz) {
+        $oldu = (Etiketle $i.Yarim $i.Etiketli $i.Satir) -and -not (Denetle $i.Zaman (Zamanlar $i.Etiketli))
+        if ($oldu) { Move-Item -LiteralPath $i.Etiketli -Destination $i.Yarim -Force; $notu = "        Kaynakta renk etiketi yoktu, $(if ($i.Satir -le 576) { 'BT.601' } else { 'BT.709' }) varsayilip eklendi." }
+        else { Remove-Item -LiteralPath $i.Etiketli -ErrorAction SilentlyContinue; $notu = '        [UYARI] Renk etiketi eklenemedi; renkler bazi oynaticilarda hafif farkli gorunebilir.' }
+      }
       Move-Item -LiteralPath $i.Yarim -Destination $i.Son
       Write-Host "[TAMAM] $($i.No). $($i.Son)`n        $n kare, kaynak $($i.Kare) kare, sure $(Sure $gecen)"; $tamam++
+      if ($notu) { Write-Host $notu }
       if ($n -lt $i.Kare) { Write-Host ("        En sondaki {0} kare yok ({1:F2} sn): Video2X'in bilinen kusuru, gozle fark edilmez." -f ($i.Kare - $n), ($i.Zaman[-1] - $i.Zaman[$n - 1])) }
       $s1 = SesFarki $i.Kaynak; $s2 = SesFarki $i.Son
       if ($null -ne $s1 -and ($null -eq $s2 -or [math]::Abs($s1 - $s2) -gt 0.1)) { Write-Host '        [UYARI] Ses yok ya da kaymis olabilir, izleyip kontrol edin.' }

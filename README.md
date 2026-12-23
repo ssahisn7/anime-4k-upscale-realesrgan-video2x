@@ -11,8 +11,8 @@
 - **Bulut kartı değer mi?** [Google Colab A100, L4 ve T4 sonuçları](#google-colab-denemesi) ve [A100'de bütün modeller](#bütün-modeller-a100).
 - **Hazır betik:** videoyu üzerine sürükle, [4K çıktısını al](#kullanım).
 
-**Test sistemi:** Radeon RX 9070 XT 16 GB · Ryzen 5 7500F (6/12) · 32 GB RAM · Windows 11
-**Programlar:** Video2X 6.4.0 ve `realesrgan-ncnn-vulkan` 20220424 (Vulkan), FFmpeg
+**Test sistemi:** Radeon RX 9070 XT 16 GB · Ryzen 5 7500F (6/12) · 32 GB RAM · Windows 11 ve Ubuntu 26.04 (çift açılış)
+**Programlar:** Video2X 6.4.0 ve `realesrgan-ncnn-vulkan` 20220424 (Vulkan), FFmpeg ([indirme bağlantıları](#kullanım))
 **Model:** `realesr-animevideov3`, çıktı x264 medium CRF 16
 
 ## Öncesi ve sonrası
@@ -52,7 +52,7 @@ Düzeltilmiş betik 1000 karelik klipte denendi: 1000/1000 kare, sıra doğru, r
 | Model + 4K PNG yazma | ~120 sn | %78 |
 | 4K x264 encode | ~22 sn | %14 |
 
-Model aşaması ölçümü (48 kare, 1080p → 4K; ilk iki satır 6 turun ortalaması, tur farkı en fazla 0,005; diğerleri tek tur; [betikler/hiz_olcumu.ps1](betikler/hiz_olcumu.ps1) ile tekrarlanabilir):
+Model aşaması ölçümü (48 kare, 1080p → 4K; ilk iki satır 6 turun ortalaması, tur farkı en fazla 0,005; diğerleri tek tur). [betikler/hiz_olcumu.ps1](betikler/hiz_olcumu.ps1) yalnız ilk iki satırı ölçer; diğer ayarlar için betikteki listeyi değiştir:
 
 | `-j` | `-t` | sn/kare |
 |---|---|---|
@@ -90,7 +90,7 @@ Video2X 6.4.0, aynı model ve ölçek. Kareleri diske PNG yazmadan bellekte işl
 
 | Deneme | kare/sn | 24 dk'lık bölüm (hesap) |
 |---|---|---|
-| Şu anki betik (tam bölümde ölçüldü) | ~3,2 | ~3 saat |
+| Eski betik (tam bölümde ölçüldü) | ~3,2 | ~3 saat |
 | Video2X, 1080p → 4K, x264 medium CRF 16 (2 tur) | 6,8 ve 7,0 | ~1 saat 25 dk |
 | Video2X, aynı anda iki kopya | toplam 8,4 | ~1 saat 10 dk |
 | Video2X, 720p → 1440p (yalnız model) | 15,9 | |
@@ -98,8 +98,8 @@ Video2X 6.4.0, aynı model ve ölçek. Kareleri diske PNG yazmadan bellekte işl
 
 - [Bir kullanıcının aynı kartla bildirdiği ~17 kare/sn](https://github.com/k4yt3x/video2x/issues/1508) 1080p'de çıkmadı; 720p kaynaktaki hıza yakın. Bildirimde çözünürlük yazmıyor.
 - Aynı klip düzeltilmiş betikle 68 sn, Video2X ile 35 sn sürdü; görüntü gözle ayırt edilemiyor (SSIM 0,995, PSNR 46,8 dB).
-- Klipte kare sırası kaynakla aynı, renk doğru (BT.709), ses kopyalandı. **Tam bölüm denenmedi.**
-- Bilinen kusur: Video2X 6.4.0 videonun en sonundaki birkaç kareyi yazmıyor (kısa kliplerin üçünde 2 kare, 0,08 sn; 528 karelik klipte hiç); çözücüde kalan kareler boşaltılmıyor. Ortada kayıp görülmedi.
+- Klipte kare sırası kaynakla aynı, renk doğru (BT.709), ses kopyalandı. Üç tam bölüm Video2X ile işlendi: [Naruto](#düşük-çözünürlüklü-kaynak-naruto-704464-25-karesn) (464p), [Bleach ve Kono Oto Tomare!](#çok-sıkıştırılmış-kaynaklar-bleach-ve-kono-oto-tomare) (396p ve 720p). **1080p tam bölüm denenmedi**, süresi hesaptır.
+- Bilinen kusur: Video2X 6.4.0 videonun en sonundaki birkaç kareyi yazmıyor (kısa kliplerin üçünde ve Bleach ile Kono tam bölümlerinde 2 kare, 0,08 sn; 528 karelik klipte ve Naruto tam bölümünde hiç); çözücüde kalan kareler boşaltılmıyor. Ortada kayıp görülmedi.
 - Güvenlik: kaynak kodda ağ, süreç başlatma ya da dosya silme çağrısı bulunmadı; Defender temiz. Windows dosyası imzasız ve geliştirici özet yayımlamıyor. Denenen ZIP'in SHA-256'sı: `0337B6DCAE2BAD2FD13E43FBDB73EF728D2F6289F37CC3617E87AC3A1A5CF793`
 
 ```
@@ -154,6 +154,7 @@ Windows, RX 9070 XT, Video2X, x264 medium CRF 14. Üç sahneden kesilmiş 303 ka
 - x2, x3 ve x4 birbirine çok yakın; asıl fark kaynak ile x2 arasında.
 - Ağır model daha keskin ama gözleri ve ince çizgileri bozuyor.
 - **Tam bölüm x4 (ölçüldü):** 11,6 dakika, ortalama 24,8 kare/sn (CRF 16), 799 MB. 17.169 karenin tamamı var, kare zamanları kaynakla aynı, ses birebir aynı.
+- **En-boy oranı:** Kaynak 704×464 kare pikselli. Bölümün 16:9 olduğu tahmin edilip çıktıya oran bilgisi sonradan, yeniden kodlamadan eklendi; oynatıcıda 3300×1856 gibi görünür. Yukarıdaki büyük kare de böyle.
 
 ## Çok sıkıştırılmış kaynaklar: Bleach ve Kono Oto Tomare!
 
@@ -183,6 +184,8 @@ Yakın kesitler (soldan sağa: kaynak, x2, seçilen ölçek):
 - Görüntüye gömülü yazı ve logolar da netleşiyor, silinmiyor.
 - **Bleach tam bölüm x4 (ölçüldü):** 24,8 dakika, ortalama 23,6 kare/sn; aynı anda Kono da işleniyordu. Sondaki 2 kare dışında kareler tam, zamanlar ve ses kaynakla aynı.
 - **Kono Oto Tomare! tam bölüm x3, 4K (ölçüldü):** 54,8 dakika, ortalama 10,5 kare/sn; ilk 25 dakikada Bleach de işleniyordu, sonrasında kısa denemeler de yapıldı. Sondaki 2 kare dışında kareler tam, zamanlar ve ses kaynakla aynı.
+
+- **Renk etiketi:** Bu bölümlerin kaynağında renk etiketi yoktu, Video2X de eklemiyor. Etiketsiz videoda oynatıcı renk standardını tahmin eder ve büyütülmüş eski bir videoda yanılabilir. Buradaki çıktılara etiket sonradan, yeniden kodlamadan eklendi (Bleach BT.601, Kono BT.709); hazır betik artık bunu kendisi yapıyor.
 
 ## Google Colab denemesi
 
@@ -235,6 +238,22 @@ Video2X ile gelen büyütme modelleri, 1080p → 4K, PyTorch. x4 modellerin çı
 - PSNR/SSIM bilerek yazılmadı: bu testte düz bicubic en yüksek PSNR'ı aldı, yani ölçüm görünen kaliteyi yansıtmıyor.
 - Betikler: [betikler/colab_tum_modeller.py](betikler/colab_tum_modeller.py), [betikler/colab_ncnn.py](betikler/colab_ncnn.py).
 
+### Colab'da nasıl çalıştırılır?
+
+1. [colab.research.google.com](https://colab.research.google.com) adresinde yeni not defteri aç, **Çalışma zamanı → Çalışma zamanı türünü değiştir** ile bir GPU seç.
+2. Soldaki dosya panelinden 1080p, 10-20 saniyelik bir klibi `klip.mp4` adıyla `/content` içine yükle.
+3. Bir hücrede çalıştır (A100 için `colab_olcum_a100.py`, L4 ve T4 için `colab_olcum.py`):
+
+```
+!git clone --depth 1 https://github.com/ssahisn7/anime-4k-upscale-realesrgan-video2x /content/depo
+!wget -q -O /content/m.bin https://github.com/k4yt3x/video2x/raw/6.4.0/models/realesrgan/realesr-animevideov3-x2.bin
+!python /content/depo/betikler/colab_olcum_a100.py
+```
+
+4. İş bitince **Çalışma zamanı → Bağlantıyı kes ve sil**; yoksa birim harcamaya devam eder.
+
+Bunlar hız ölçüm betikleridir: çıktı sessizdir, 23,976 kare/sn varsayar ve ölçüm için klibi birkaç kez tekrarlar. Ölçümler burada Colab'ın komut satırı aracıyla yapıldı; yukarıdaki hücre biçimi ayrıca denenmedi.
+
 ## Klasik model mi, plus-anime mi?
 
 ![Kaynak, animevideov3 x4, Real-CUGAN se x2, plus-anime x4](kareler/karsilastirma/bleach-dort-model.jpg)
@@ -269,13 +288,36 @@ Anizium sürümü daha düşük çözünürlüğe rağmen belirgin biçimde daha
 
 ## Kullanım
 
+### Gerekenler
+
+- **Video2X 6.4.0:** [resmi sürüm sayfası](https://github.com/k4yt3x/video2x/releases/tag/6.4.0), `video2x-windows-amd64.zip`
+- **FFmpeg:** [ffmpeg.org](https://ffmpeg.org/download.html), `ffmpeg.exe` ve `ffprobe.exe`
+- **Real-ESRGAN (yalnız eski yol için):** [xinntao/Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN)
+
 ### Önerilen: Video2X
 
-`betikler/video2x_buyut.bat` ve `video2x_buyut.ps1` dosyalarını Real-ESRGAN klasörüne, Video2X'i `tools\video2x\` altına koy. Videoyu (ya da birkaçını) `.bat` üzerine sürükle.
+Bir klasörü şöyle hazırla, sonra videoyu (ya da birkaçını) `video2x_buyut.bat` üzerine sürükle:
 
+```
+video2x_buyut.bat
+video2x_buyut.ps1
+tools\video2x\video2x.exe        (ZIP'in bütün içeriği bu klasöre)
+tools\ffmpeg\bin\ffmpeg.exe
+tools\ffmpeg\bin\ffprobe.exe
+```
+
+- **Ölçek sorulur:** Enter'a basarsan kaynağa göre seçer: 600 satıra kadar x4, 800'e kadar x3, üstü x2. İstersen 2, 3 ya da 4 yaz; çıktı 2400 satırı geçecekse küçültülür. Soru çıkmasın istersen: `video2x_buyut.bat -Olcek 4 bolum.mkv` (0 = otomatik).
+- **Renk etiketi:** Kaynakta yoksa yeniden kodlamadan eklenir (576 satıra kadar BT.601, üstü BT.709 varsayılır).
 - Birden fazla videoda aynı anda iki tanesi işlenir, biten yerine sıradaki geçer.
-- Çıktı `output\<ad>_video2x_x2.mp4`; var olan çıktının üzerine yazmaz.
+- Çıktı `output\<ad>_video2x_x2.mp4` (ya da x3, x4; kaynak `.mkv` ise `.mkv`); var olan çıktının üzerine yazmaz.
 - Kareler kaynakla karşılaştırılır: sondaki en fazla 5 kare dışında eksik ya da zaman kayması varsa `[TAMAM]` yazmaz. Ses kaymasında uyarır.
+- Kısa kliplerle denendi: 396p x2/x3/x4, 720p x3, 1080p x2.
+
+Betiksiz, elle (`-s` değeri ölçektir: 2, 3 ya da 4):
+
+```
+video2x.exe -i bolum.mkv -o bolum_x4.mkv -p realesrgan -s 4 --realesrgan-model realesr-animevideov3 -c libx264 -e crf=16 -e preset=medium
+```
 
 ### Eski yol
 
