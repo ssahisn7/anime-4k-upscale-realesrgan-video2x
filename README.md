@@ -235,6 +235,19 @@ Video2X ile gelen büyütme modelleri, 1080p → 4K, PyTorch. x4 modellerin çı
 - PSNR/SSIM bilerek yazılmadı: bu testte düz bicubic en yüksek PSNR'ı aldı, yani ölçüm görünen kaliteyi yansıtmıyor.
 - Betikler: [betikler/colab_tum_modeller.py](betikler/colab_tum_modeller.py), [betikler/colab_ncnn.py](betikler/colab_ncnn.py).
 
+### Model renkleri değiştiriyor mu?
+
+![Kaynak, animevideov3 x4, Real-CUGAN se x2, plus-anime x4](kareler/karsilastirma/bleach-dort-model.jpg)
+
+Soldan sağa: kaynak, `realesr-animevideov3` x4, Real-CUGAN se x2 (conservative), `realesrgan-plus-anime` x4. Bleach 208'den iki 10 saniyelik klipte (RX 9070 XT, Video2X) ortalama doygunluk:
+
+| Klip | Kaynak | animevideov3 x4 | Real-CUGAN se x2 | plus-anime x4 |
+|---|---|---|---|---|
+| Yoruichi | 30,6 | 31,3 | 31,1 | 30,6 |
+| Veranda | 10,0 | 10,8 | 10,0 | 10,0 |
+
+`plus-anime` daha canlı görünse de doygunluğu kaynakla aynı; fark keskin ve koyu çizgilerden geliyor. Hiçbiri Anizium'daki kadar büyük bir renk farkı üretmiyor.
+
 ## Bleach 208: kaynak, x4 ve Anizium 1440p
 
 ![Kaynak, x4, Anizium](kareler/karsilastirma/bleach-uclu.jpg)
