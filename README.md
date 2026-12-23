@@ -133,6 +133,8 @@ Super no Ura çıktısı eski betikle üretildi (23 kare eksik, bazı kareler te
 
 ## Google Colab denemesi
 
+> **Google AI Pro öğrenci aboneliğiyle** test edildi. Aylık hak: **800 işlem birimi**. Kart boşta dursa da açık kaldığı sürece birim harcar; A100 her zaman bulunmuyor.
+
 Aynı klip, aynı model ağırlıkları; NVIDIA kartta PyTorch (`torch.compile`, fp16) ile. Betik: [betikler/colab_olcum.py](betikler/colab_olcum.py). Hızlar video okuma ve kaydetme dahil.
 
 | Kart | kare/sn | 24 dk'lık bölüm (hesap) | Harcama |
@@ -202,6 +204,38 @@ Yakın kesitler (soldan sağa: kaynak, x2, seçilen ölçek):
 - Görüntüye gömülü yazı ve logolar da netleşiyor, silinmiyor.
 - **Bleach tam bölüm x4 (ölçüldü):** 24,8 dakika, ortalama 23,6 kare/sn; aynı anda Kono da işleniyordu. Sondaki 2 kare dışında kareler tam, zamanlar ve ses kaynakla aynı.
 - Kono Oto Tomare! tam bölümü işleniyor; süresi bitince eklenecek.
+
+## Bütün modeller (A100)
+
+Video2X ile gelen büyütme modelleri, 1080p → 4K, PyTorch. x4 modellerin çıktısı 4K'ya küçültüldü. "Kayıt dahil" sütunu x264 veryfast CRF 16 ile; süreler 24 dakikalık bölüm için hesap.
+
+| Model | Yalnız model (kare/sn) | Kayıt dahil (kare/sn) | Bölüm (hesap) |
+|---|---|---|---|
+| **Real-ESRGAN `realesr-animevideov3` x2** | 43,5 | **39,3** | **~15 dk** |
+| Real-ESRGAN `realesr-animevideov3` x4 | 45,8 | 36,7 | ~16 dk |
+| Real-CUGAN nose x2 | 27,5 | 25,6 | ~22 dk |
+| Real-CUGAN se x2 | 26,8 | 25,0 | ~23 dk |
+| Real-CUGAN pro x2 | 26,8 | 24,9 | ~23 dk |
+| Real-CUGAN se x4 | 20,4 | 19,6 | ~29 dk |
+| Real-ESRGAN `realesr-generalv3` x4 | 24,2 | 23,0 | ~25 dk |
+| Real-ESRGAN `realesr-generalv3-wdn` x4 | 24,1 | | ~24 dk (yalnız model) |
+| Real-ESRGAN `realesrgan-plus-anime` x4 | 4,3 | | ~2 saat 15 dk (yalnız model) |
+| Real-ESRGAN `realesrgan-plus` x4 | 0,84 | | ~11 saat 20 dk (yalnız model) |
+
+![Bleach, bütün modeller](kareler/karsilastirma/modeller-bleach.jpg)
+![Naruto, bütün modeller](kareler/karsilastirma/modeller-naruto.jpg)
+![Super no Ura, bütün modeller](kareler/karsilastirma/modeller-super.jpg)
+
+- Temiz 1080p kaynakta modeller arasındaki fark çok küçük; en hızlısını seçmek yeterli.
+- Çok sıkıştırılmış kaynakta `realesr-animevideov3` izleri en iyi temizleyenlerden; Real-CUGAN se/pro kaynağa daha yakın ve yumuşak, `plus` modelleri ince çizgilere kaynakta olmayan karalamalar ekleyebiliyor.
+- PSNR/SSIM bilerek yazılmadı: bu testte düz bicubic en yüksek PSNR'ı aldı, yani ölçüm görünen kaliteyi yansıtmıyor.
+- Betikler: [betikler/colab_tum_modeller.py](betikler/colab_tum_modeller.py), [betikler/colab_ncnn.py](betikler/colab_ncnn.py).
+
+## Bleach 208: kaynak, x4 ve Anizium 1440p
+
+![Kaynak, x4, Anizium](kareler/karsilastirma/bleach-uclu.jpg)
+
+Soldan sağa: 704×396 kaynak, bizim x4, Anizium 1440p. 14 sahnede ölçülen renk farkı: Anizium, SD → HD renk standardı dönüşümünü doğru yapmış, buna ek olarak renkler bu kaynağa göre **~%26 daha doygun**. Super no Ura'da da %15-18 fazlaydı. Kaynaklar farklı kopyalar olduğu için resmi yayınla karşılaştırılmadan filtre olduğu kesin sayılmaz.
 
 ## Kullanım
 
