@@ -8,7 +8,7 @@
 - **Ne kadar sürer?** 24 dakikalık 1080p bölüm: eski betikle ~3 saat, Video2X ile ~1 saat 25 dakika (kısa klip hızından hesap).
 - **Hangi ölçek?** Düşük çözünürlüklü kaynaklarda [x2, x3 ve x4 karşılaştırması](#düşük-çözünürlüklü-kaynak-naruto-704464-25-karesn).
 - **Windows mu Linux mu?** [Aynı bilgisayarda ölçüm](#linux-daha-hızlı-mı): Windows ~%15 önde.
-- **Bulut kartı değer mi?** [Google Colab A100, L4 ve T4 sonuçları](#google-colab-denemesi).
+- **Bulut kartı değer mi?** [Google Colab A100, L4 ve T4 sonuçları](#google-colab-denemesi) ve [A100'de bütün modeller](#bütün-modeller-a100).
 - **Hazır betik:** videoyu üzerine sürükle, [4K çıktısını al](#kullanım).
 
 **Test sistemi:** Radeon RX 9070 XT 16 GB · Ryzen 5 7500F (6/12) · 32 GB RAM · Windows 11
@@ -131,27 +131,6 @@ Super no Ura çıktısı eski betikle üretildi (23 kare eksik, bazı kareler te
 - x2 yerine x4 seçmek dosyayı bu kliplerde 3-4 kat büyütüyor.
 - Boyut sahneye göre değişir: hareketli ve ayrıntılı bölümler daha çok yer kaplar.
 
-## Google Colab denemesi
-
-> **Google AI Pro öğrenci aboneliğiyle** test edildi. Aylık hak: **800 işlem birimi**. Kart boşta dursa da açık kaldığı sürece birim harcar; A100 her zaman bulunmuyor.
-
-Aynı klip, aynı model ağırlıkları; NVIDIA kartta PyTorch (`torch.compile`, fp16) ile. Betik: [betikler/colab_olcum.py](betikler/colab_olcum.py). Hızlar video okuma ve kaydetme dahil.
-
-| Kart | kare/sn | 24 dk'lık bölüm (hesap) | Harcama |
-|---|---|---|---|
-| **A100 40 GB (x264 veryfast CRF 16)** | **39,3** | **~15 dk** | saatte 9,59 birim, bölüm başına ~2,3 |
-| A100 40 GB (x264 medium CRF 16) | 16,8 | ~34 dk | bölüm başına ~5,5 |
-| L4 (NVENC H.264) | 9,1 | ~1 saat 5 dk | saatte 2,73 birim, bölüm başına ~3 |
-| L4 (x264 medium CRF 16) | 8,3 | ~1 saat 10 dk | |
-| T4 (NVENC H.264) | 2,9 | ~3 saat 20 dk | saatte 1,32 birim |
-| G4 | ölçülemedi | | 23 Aralık 2026'da boş kart verilmedi |
-
-- Görüntü Video2X ile aynı düzeyde: SSIM 0,994 (A100 veryfast 0,994, medium 0,994).
-- A100'de model tek başına 43,5 kare/sn. NVENC olmadığı için kayıt işlemcide (12 vCPU) yapılıyor; `medium` ayarında darboğaz kart değil, işlemci. Betik: [betikler/colab_olcum_a100.py](betikler/colab_olcum_a100.py).
-- RX 9070 XT ile farkın bir kısmı programdan geliyor (Video2X/Vulkan'a karşı PyTorch/CUDA), kartların doğrudan yarışı değil.
-- L4'te aynı anda 1 yerine 8 kare işlemek hızlandırmadı (6,7 → 6,4 kare/sn): sınır bellek değil, hesap gücü.
-- Yükleme ve indirme süreye dahil değil (bölüm ~350 MB, 4K çıktı ~2 GB).
-
 ## Düşük çözünürlüklü kaynak: Naruto (704×464, 25 kare/sn)
 
 **Sonuç (x4):** tam boy görmek için resme tıkla.
@@ -205,7 +184,28 @@ Yakın kesitler (soldan sağa: kaynak, x2, seçilen ölçek):
 - **Bleach tam bölüm x4 (ölçüldü):** 24,8 dakika, ortalama 23,6 kare/sn; aynı anda Kono da işleniyordu. Sondaki 2 kare dışında kareler tam, zamanlar ve ses kaynakla aynı.
 - **Kono Oto Tomare! tam bölüm x3, 4K (ölçüldü):** 54,8 dakika, ortalama 10,5 kare/sn; ilk 25 dakikada Bleach de işleniyordu, sonrasında kısa denemeler de yapıldı. Sondaki 2 kare dışında kareler tam, zamanlar ve ses kaynakla aynı.
 
-## Bütün modeller (A100)
+## Google Colab denemesi
+
+> **Google AI Pro öğrenci aboneliğiyle** test edildi. Aylık hak: **800 işlem birimi**. Kart boşta dursa da açık kaldığı sürece birim harcar; A100 her zaman bulunmuyor.
+
+Aynı klip, aynı model ağırlıkları; NVIDIA kartta PyTorch (`torch.compile`, fp16) ile. Betik: [betikler/colab_olcum.py](betikler/colab_olcum.py). Hızlar video okuma ve kaydetme dahil.
+
+| Kart | kare/sn | 24 dk'lık bölüm (hesap) | Harcama |
+|---|---|---|---|
+| **A100 40 GB (x264 veryfast CRF 16)** | **39,3** | **~15 dk** | saatte 9,59 birim, bölüm başına ~2,3 |
+| A100 40 GB (x264 medium CRF 16) | 16,8 | ~34 dk | bölüm başına ~5,5 |
+| L4 (NVENC H.264) | 9,1 | ~1 saat 5 dk | saatte 2,73 birim, bölüm başına ~3 |
+| L4 (x264 medium CRF 16) | 8,3 | ~1 saat 10 dk | |
+| T4 (NVENC H.264) | 2,9 | ~3 saat 20 dk | saatte 1,32 birim |
+| G4 | ölçülemedi | | 23 Aralık 2026'da boş kart verilmedi |
+
+- Görüntü Video2X ile aynı düzeyde: SSIM 0,994 (A100 veryfast 0,994, medium 0,994).
+- A100'de model tek başına 43,5 kare/sn. NVENC olmadığı için kayıt işlemcide (12 vCPU) yapılıyor; `medium` ayarında darboğaz kart değil, işlemci. Betik: [betikler/colab_olcum_a100.py](betikler/colab_olcum_a100.py).
+- RX 9070 XT ile farkın bir kısmı programdan geliyor (Video2X/Vulkan'a karşı PyTorch/CUDA), kartların doğrudan yarışı değil.
+- L4'te aynı anda 1 yerine 8 kare işlemek hızlandırmadı (6,7 → 6,4 kare/sn): sınır bellek değil, hesap gücü.
+- Yükleme ve indirme süreye dahil değil (bölüm ~350 MB, 4K çıktı ~2 GB).
+
+### Bütün modeller (A100)
 
 [![Bleach karesinde bütün modeller ve tahmini süreleri](kareler/karsilastirma/modeller-bleach.jpg)](kareler/karsilastirma/modeller-bleach.jpg)
 
@@ -235,11 +235,22 @@ Video2X ile gelen büyütme modelleri, 1080p → 4K, PyTorch. x4 modellerin çı
 - PSNR/SSIM bilerek yazılmadı: bu testte düz bicubic en yüksek PSNR'ı aldı, yani ölçüm görünen kaliteyi yansıtmıyor.
 - Betikler: [betikler/colab_tum_modeller.py](betikler/colab_tum_modeller.py), [betikler/colab_ncnn.py](betikler/colab_ncnn.py).
 
-### Model renkleri değiştiriyor mu?
+## Klasik model mi, plus-anime mi?
 
 ![Kaynak, animevideov3 x4, Real-CUGAN se x2, plus-anime x4](kareler/karsilastirma/bleach-dort-model.jpg)
 
-Soldan sağa: kaynak, `realesr-animevideov3` x4, Real-CUGAN se x2 (conservative), `realesrgan-plus-anime` x4. Bleach 208'den iki 10 saniyelik klipte (RX 9070 XT, Video2X) ortalama doygunluk:
+Soldan sağa: kaynak, `realesr-animevideov3` x4, Real-CUGAN se x2 (conservative), `realesrgan-plus-anime` x4.
+
+> **Görüşümüz:** `plus-anime` x4 daha keskin ve daha güzel görünüyor, ama klasik `animevideov3` x4 ile arasında RX 9070 XT'de uğraşmaya değecek bir kalite farkı yok. Kullanmak istediğin fazladan Google Colab birimin varsa A100'de yapılabilir.
+
+| 24 dk'lık bölüm, `plus-anime` x4 (hesap) | RX 9070 XT | A100 |
+|---|---|---|
+| 396p kaynak (Bleach gibi) | ~1 saat 50 dk | ~20 dk, ~3 birim |
+| 1080p kaynak | ~13 saat | ~2 saat 15 dk, ~22 birim |
+
+Süreler kısa kliplerin hızından, piksel sayısına göre hesaplandı; A100'de video kaydı dahil değil.
+
+**Renkleri değiştiriyor mu?** Bleach 208'den iki 10 saniyelik klipte (RX 9070 XT, Video2X) ortalama doygunluk:
 
 | Klip | Kaynak | animevideov3 x4 | Real-CUGAN se x2 | plus-anime x4 |
 |---|---|---|---|---|
