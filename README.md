@@ -207,6 +207,10 @@ Yakın kesitler (soldan sağa: kaynak, x2, seçilen ölçek):
 
 ## Bütün modeller (A100)
 
+[![Bleach karesinde bütün modeller ve tahmini süreleri](kareler/karsilastirma/modeller-bleach.jpg)](kareler/karsilastirma/modeller-bleach.jpg)
+
+Kareler Bleach 208'den (704×396). Süreler bu bölümün değil, 24 dakikalık **1080p** bir bölümün 4K'ya büyütülmesi için hesaptır; büyük görmek için resme tıkla.
+
 Video2X ile gelen büyütme modelleri, 1080p → 4K, PyTorch. x4 modellerin çıktısı 4K'ya küçültüldü. "Kayıt dahil" sütunu x264 veryfast CRF 16 ile; süreler 24 dakikalık bölüm için hesap.
 
 | Model | Yalnız model (kare/sn) | Kayıt dahil (kare/sn) | Bölüm (hesap) |
@@ -216,13 +220,13 @@ Video2X ile gelen büyütme modelleri, 1080p → 4K, PyTorch. x4 modellerin çı
 | Real-CUGAN nose x2 | 27,5 | 25,6 | ~22 dk |
 | Real-CUGAN se x2 | 26,8 | 25,0 | ~23 dk |
 | Real-CUGAN pro x2 | 26,8 | 24,9 | ~23 dk |
+| Real-CUGAN se x2, güçlü temizleme (denoise3x) | 26,7 | | ~21 dk (yalnız model) |
 | Real-CUGAN se x4 | 20,4 | 19,6 | ~29 dk |
 | Real-ESRGAN `realesr-generalv3` x4 | 24,2 | 23,0 | ~25 dk |
 | Real-ESRGAN `realesr-generalv3-wdn` x4 | 24,1 | | ~24 dk (yalnız model) |
 | Real-ESRGAN `realesrgan-plus-anime` x4 | 4,3 | | ~2 saat 15 dk (yalnız model) |
 | Real-ESRGAN `realesrgan-plus` x4 | 0,84 | | ~11 saat 20 dk (yalnız model) |
 
-![Bleach, bütün modeller](kareler/karsilastirma/modeller-bleach.jpg)
 ![Naruto, bütün modeller](kareler/karsilastirma/modeller-naruto.jpg)
 ![Super no Ura, bütün modeller](kareler/karsilastirma/modeller-super.jpg)
 
@@ -236,6 +240,8 @@ Video2X ile gelen büyütme modelleri, 1080p → 4K, PyTorch. x4 modellerin çı
 ![Kaynak, x4, Anizium](kareler/karsilastirma/bleach-uclu.jpg)
 
 Soldan sağa: 704×396 kaynak, bizim x4, Anizium 1440p. 14 sahnede ölçülen renk farkı: Anizium, SD → HD renk standardı dönüşümünü doğru yapmış, buna ek olarak renkler bu kaynağa göre **~%26 daha doygun**. Super no Ura'da da %15-18 fazlaydı. Kaynaklar farklı kopyalar olduğu için resmi yayınla karşılaştırılmadan filtre olduğu kesin sayılmaz.
+
+Anizium sürümü daha düşük çözünürlüğe rağmen belirgin biçimde daha net. En olası neden başlangıç kaynağı: bizimki 704×396 ve bölümün tamamı 54 MB. Kaynakta olmayan detayı model geri getiremez; daha iyi bir kopya varsa önce onu kullan.
 
 ## Kullanım
 
