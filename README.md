@@ -63,10 +63,28 @@ Model aşaması ölçümü (48 kare, 1080p → 4K; ilk iki satır 6 turun ortala
 **Aynı programla kesin söylenemiyor; belirgin bir kısalma beklemek için kanıt yok.** RX 9070 XT'de bu modelin Windows/Linux karşılaştırmasını bulamadım, Linux'ta da ölçmedim.
 
 - Sürenin ~%78'i ekran kartı aşaması. Linux, sürücü (RADV) farkı kadar kazandırabilir ya da kaybettirebilir.
-- Asıl aday eski program: 2022 derlemesi. [Video2X'te bir kullanıcı](https://github.com/k4yt3x/video2x/issues/1508) RX 9070 XT ile aynı model ve x2 ölçekte ~17 kare/sn bildiriyor. Çözünürlük ve işletim sistemi yazmıyor, doğrulanmadı. 1080p için geçerliyse bölüm ~35 dakika eder.
+- Asıl kazanç programı değiştirmekte: Windows'ta Video2X ile süre yarıdan aza iniyor (aşağıda).
 - Yayımlanmış bir [Windows/Linux karşılaştırması](https://dev.to/nefayran/real-cugan-on-linux-vs-windows-same-flags-two-nvidia-gpus-ssim-09977-4ea8) farklı NVIDIA kartlarla yapılmış, hız için kullanılamaz.
 
-**Denenecek sıra:** (1) `-j 2:2:10`, (2) Windows'ta güncel Video2X ile kısa klip, (3) gerekirse Linux canlı USB'de aynı klip.
+## Video2X denemesi (Windows, RX 9070 XT)
+
+Video2X 6.4.0, aynı model ve ölçek. Kareleri diske PNG yazmadan bellekte işliyor. 1080p kaynaktan 10 saniyelik klip:
+
+| Deneme | kare/sn | 24 dk'lık bölüm (hesap) |
+|---|---|---|
+| Şu anki betik (tam bölümde ölçüldü) | ~3,2 | ~3 saat |
+| Video2X, 1080p → 4K, x264 medium CRF 16 (2 tur) | 6,8 ve 7,0 | ~1 saat 25 dk |
+| Video2X, aynı anda iki kopya | toplam 8,4 | ~1 saat 10 dk |
+| Video2X, 720p → 1440p (yalnız model) | 15,9 | |
+| Video2X, 480p → 960p (yalnız model) | 34,0 | |
+
+- [Bir kullanıcının aynı kartla bildirdiği ~17 kare/sn](https://github.com/k4yt3x/video2x/issues/1508) 1080p'de çıkmadı; 720p kaynaktaki hıza yakın. Bildirimde çözünürlük yazmıyor.
+- Klipte kare sayısı ve sırası kaynakla aynı, renk doğru (BT.709), ses kopyalandı. **Tam bölüm denenmedi**; uzun videoda kare sayısı kaynakla karşılaştırılmalı.
+- Güvenlik: kaynak kodda ağ, süreç başlatma ya da dosya silme çağrısı bulunmadı; Defender temiz. Windows dosyası imzasız ve geliştirici özet yayımlamıyor. Denenen ZIP'in SHA-256'sı: `0337B6DCAE2BAD2FD13E43FBDB73EF728D2F6289F37CC3617E87AC3A1A5CF793`
+
+```
+video2x.exe -i bolum.mp4 -o bolum_4k.mp4 -p realesrgan -s 2 --realesrgan-model realesr-animevideov3 -c libx264 -e crf=16 -e preset=medium
+```
 
 ## Kullanım
 
