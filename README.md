@@ -1,5 +1,7 @@
 # Anime'yi yapay zekâyla 4K'ya büyütme: Real-ESRGAN ve Video2X ile hız ve kalite testleri (RX 9070 XT, Windows, Linux, Google Colab)
 
+> **English summary:** Real-world tests of AI anime upscaling to 4K with Real-ESRGAN (`realesr-animevideov3`) and Video2X on an AMD RX 9070 XT. Video2X upscales 1080p to 4K at about 7 fps on Windows and 6 fps on Ubuntu; a Google Colab L4 running the same model in PyTorch reaches about 9 fps. Includes before/after frames, scale comparisons (x2, x3, x4), and drag-and-drop Windows scripts. The rest of this page is in Turkish.
+
 396p, 464p, 720p ve 1080p anime bölümlerini ev bilgisayarında 4K'ya kadar büyütme denemelerinin kaydı. Gerçek ölçümler, öncesi/sonrası kareler, karşılaşılan hatalar ve hazır Windows betikleri burada.
 
 **Ne bulabilirsin?**
