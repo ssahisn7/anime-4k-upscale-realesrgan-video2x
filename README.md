@@ -65,13 +65,13 @@ Model aşaması ölçümü (48 kare, 1080p → 4K; ilk iki satır 6 turun ortala
 | Sistem | kare/sn | 24 dk'lık bölüm (hesap) |
 |---|---|---|
 | Windows 11 (2 tur) | 6,8 ve 7,0 | ~1 saat 25 dk |
-| Ubuntu, performans modu (2 tur) | 6,1 ve 6,1 | ~1 saat 35 dk |
+| Ubuntu, performans modu (5 tur) | 5,6 – 6,1 (ort. 6,0) | ~1 saat 35 dk |
 | Ubuntu, dengeli mod (2 tur) | 5,3 ve 4,9 | ~1 saat 50 dk |
 | Windows, iki kopya birlikte | toplam 8,4 | ~1 saat 10 dk |
 | Ubuntu, iki kopya birlikte (tek tur, güç modu ölçüm sırasında değişmiş olabilir) | toplam 8,0 | ~1 saat 10 dk |
 
 - Süreyi kısaltan Linux değil, program değişikliği.
-- Ubuntu'da güç modu önemli: performans modu dengeliye göre yaklaşık %20 hızlı.
+- Ubuntu'da güç modu önemli: performans modu dengeliye göre yaklaşık %17 hızlı.
 - Görüntü iki sistemde çok yakın: SSIM 0,991, PSNR 44 dB.
 - Linux dosyası: `Video2X-x86_64.AppImage`, SHA-256 `8238fc38325107f0a08a140d069baee3db80c5ac7470b0a516cc683183f5f92d`. Kurmadan açılıp çalıştırıldı; model dosyası kaynak depodakiyle aynı.
 
