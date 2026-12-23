@@ -58,13 +58,22 @@ Model aşaması ölçümü (48 kare, 1080p → 4K; ilk iki satır 6 turun ortala
 - `-j 2:2:10` model aşamasını yaklaşık %15 kısaltıyor: bölüm başına ~20 dakika (hesap, tam bölümde ölçülmedi). 24 karelik kısa denemede fark görünmedi. Betiğe henüz eklenmedi.
 - JPG'ye geçmek ve daha çok iş parçacığı neredeyse fark etmiyor; kalan sınır ekran kartının hesabı.
 
-## Linux'ta 3 saatten kısa sürer mi?
+## Linux daha hızlı mı?
 
-**Aynı programla kesin söylenemiyor; belirgin bir kısalma beklemek için kanıt yok.** RX 9070 XT'de bu modelin Windows/Linux karşılaştırmasını bulamadım, Linux'ta da ölçmedim.
+**Hayır.** Aynı bilgisayarda (çift açılış) Ubuntu 26.04, Mesa 26.0.8 RADV ile ölçüldü: aynı Video2X sürümü, model, klip ve ayarlar.
 
-- Sürenin ~%78'i ekran kartı aşaması. Linux, sürücü (RADV) farkı kadar kazandırabilir ya da kaybettirebilir.
-- Asıl kazanç programı değiştirmekte: Windows'ta Video2X ile süre yarıdan aza iniyor (aşağıda).
-- Yayımlanmış bir [Windows/Linux karşılaştırması](https://dev.to/nefayran/real-cugan-on-linux-vs-windows-same-flags-two-nvidia-gpus-ssim-09977-4ea8) farklı NVIDIA kartlarla yapılmış, hız için kullanılamaz.
+| Sistem | kare/sn | 24 dk'lık bölüm (hesap) |
+|---|---|---|
+| Windows 11 (2 tur) | 6,8 ve 7,0 | ~1 saat 25 dk |
+| Ubuntu, performans modu (2 tur) | 6,1 ve 6,1 | ~1 saat 35 dk |
+| Ubuntu, dengeli mod (2 tur) | 5,3 ve 4,9 | ~1 saat 50 dk |
+| Windows, iki kopya birlikte | toplam 8,4 | ~1 saat 10 dk |
+| Ubuntu, iki kopya birlikte (tek tur, güç modu ölçüm sırasında değişmiş olabilir) | toplam 8,0 | ~1 saat 10 dk |
+
+- Süreyi kısaltan Linux değil, program değişikliği.
+- Ubuntu'da güç modu önemli: performans modu dengeliye göre yaklaşık %20 hızlı.
+- Görüntü iki sistemde çok yakın: SSIM 0,991, PSNR 44 dB.
+- Linux dosyası: `Video2X-x86_64.AppImage`, SHA-256 `8238fc38325107f0a08a140d069baee3db80c5ac7470b0a516cc683183f5f92d`. Kurmadan açılıp çalıştırıldı; model dosyası kaynak depodakiyle aynı.
 
 ## Video2X denemesi (Windows, RX 9070 XT)
 
@@ -79,6 +88,7 @@ Video2X 6.4.0, aynı model ve ölçek. Kareleri diske PNG yazmadan bellekte işl
 | Video2X, 480p → 960p (yalnız model) | 34,0 | |
 
 - [Bir kullanıcının aynı kartla bildirdiği ~17 kare/sn](https://github.com/k4yt3x/video2x/issues/1508) 1080p'de çıkmadı; 720p kaynaktaki hıza yakın. Bildirimde çözünürlük yazmıyor.
+- Aynı klip düzeltilmiş betikle 68 sn, Video2X ile 35 sn sürdü; görüntü gözle ayırt edilemiyor (SSIM 0,995, PSNR 46,8 dB).
 - Klipte kare sayısı ve sırası kaynakla aynı, renk doğru (BT.709), ses kopyalandı. **Tam bölüm denenmedi**; uzun videoda kare sayısı kaynakla karşılaştırılmalı.
 - Güvenlik: kaynak kodda ağ, süreç başlatma ya da dosya silme çağrısı bulunmadı; Defender temiz. Windows dosyası imzasız ve geliştirici özet yayımlamıyor. Denenen ZIP'in SHA-256'sı: `0337B6DCAE2BAD2FD13E43FBDB73EF728D2F6289F37CC3617E87AC3A1A5CF793`
 
