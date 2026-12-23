@@ -186,4 +186,8 @@ Yakın kesitler (soldan sağa: kaynak, x2, seçilen ölçek):
 
 `betikler/video_buyut.bat` dosyasını Real-ESRGAN klasörüne koy (yanında `realesrgan-ncnn-vulkan.exe`, `models\`, `tools\ffmpeg\bin\`), videoyu üzerine sürükle: model `1`, ölçek `2`, süre `0`. Sonda iki kare sayısı aynı olmalı. `video_buyut.eski.bat` yalnız karşılaştırma için duruyor.
 
+## Lisans
+
+Betikler ve yazılar [MIT lisansı](LICENSE) ile paylaşılır: kullanabilir, değiştirebilir ve dağıtabilirsin. Anime kareleri bu lisansa dahil değildir. Video2X, Real-ESRGAN ve FFmpeg depoda yer almaz, kendi lisanslarına tabidir.
+
 Kareler "Super no Ura de Yani Suu Futari", "Naruto Shippuuden: Sunny Side Battle", "Bleach" ve "Kono Oto Tomare!" animelerinden, yalnız teknik karşılaştırma içindir; hakları sahiplerine aittir. Bu depoda video yoktur.
