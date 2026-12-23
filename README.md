@@ -137,6 +137,34 @@ Windows, RX 9070 XT, Video2X, x264 medium CRF 14. Üç sahneden kesilmiş 303 ka
 - Ağır model daha keskin ama gözleri ve ince çizgileri bozuyor.
 - **Tam bölüm x4 (ölçüldü):** 11,6 dakika, ortalama 24,8 kare/sn (CRF 16), 799 MB. 17.169 karenin tamamı var, kare zamanları kaynakla aynı, ses birebir aynı.
 
+## Çok sıkıştırılmış kaynaklar: Bleach ve Kono Oto Tomare!
+
+Windows, RX 9070 XT, Video2X, `realesr-animevideov3`, x264 medium CRF 16. İki sahneden kesilmiş 192 karelik klipler, birer tur. Kaynak bölümler ~24 dakika için yalnız 54 ve 77 MB (HEVC).
+
+| Bölüm | Kaynak | Ölçek | Çıktı | İşlem hızı (kare/sn) |
+|---|---|---|---|---|
+| Bleach 208 | 704×396 | x2 | 1408×792 | 48,0 |
+| **Bleach 208** | 704×396 | **x4 (seçilen)** | 2816×1584 | 27,4 |
+| Kono Oto Tomare! 1 | 1280×720 | x2 | 2560×1440 | 14,8 |
+| **Kono Oto Tomare! 1** | 1280×720 | **x3 (seçilen)** | 3840×2160 | 12,0 |
+
+Bleach, x4 ([önceki hali](kareler/once/bleach-396p.jpg)):
+
+[![Bleach, x4 büyütülmüş kare](kareler/sonra/bleach-x4.jpg)](kareler/sonra/bleach-x4.jpg)
+
+Kono Oto Tomare!, x3, 4K ([önceki hali](kareler/once/kono-720p.jpg)):
+
+[![Kono Oto Tomare!, 4K kare](kareler/sonra/kono-x3-4k.jpg)](kareler/sonra/kono-x3-4k.jpg)
+
+Yakın kesitler (soldan sağa: kaynak, x2, seçilen ölçek):
+
+![Bleach yakın kesit](kareler/karsilastirma/bleach.jpg)
+![Kono Oto Tomare! yakın kesit](kareler/karsilastirma/kono.jpg)
+
+- Tırtıklar ve sıkıştırma izleri belirgin biçimde azaldı, bu sahnelerde gözler ve çizgiler bozulmadı.
+- Görüntüye gömülü yazı ve logolar da netleşiyor, silinmiyor.
+- Tam bölümler işleniyor; süreleri bitince eklenecek.
+
 ## Kullanım
 
 ### Önerilen: Video2X
