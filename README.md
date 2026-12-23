@@ -129,7 +129,7 @@ Windows, RX 9070 XT, Video2X, x264 medium CRF 14. Üç sahneden kesilmiş 303 ka
 
 - x2, x3 ve x4 birbirine çok yakın; asıl fark kaynak ile x2 arasında.
 - Ağır model daha keskin ama gözleri ve ince çizgileri bozuyor.
-- Tam bölüm x4 ile işleniyor; gerçek süresi bitince eklenecek.
+- **Tam bölüm x4 (ölçüldü):** 11,6 dakika, ortalama 24,8 kare/sn (CRF 16), 799 MB. 17.169 karenin tamamı var, kare zamanları kaynakla aynı, ses birebir aynı.
 
 ## Kullanım
 
