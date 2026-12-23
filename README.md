@@ -115,7 +115,7 @@ Tam bölümler, ses dahil. Çıktılar x264 medium CRF 16 (Anizium hariç). MB =
 | Super no Ura de Yani Suu Futari 1 | 23 dk 53 sn | 1080p H.264, 347 MB | x2, 3840×2160, 2.063 MB | ~6 kat | 86 MB |
 | Naruto: Sunny Side Battle | 11 dk 27 sn | 704×464 H.264, 80 MB | x4, 2816×1856, 799 MB | ~10 kat | 70 MB |
 | Bleach 208 | 24 dk 22 sn | 704×396 HEVC, 54 MB | x4, 2816×1584, 1.587 MB | ~30 kat | 65 MB |
-| Kono Oto Tomare! 1 | 23 dk 55 sn | 1280×720 HEVC, 77 MB | x3, 3840×2160 | işleniyor | |
+| Kono Oto Tomare! 1 | 23 dk 55 sn | 1280×720 HEVC, 77 MB | x3, 3840×2160, 2.259 MB | ~29 kat | 94 MB |
 | Karşılaştırma: Anizium 4K (Super no Ura 1) | 23 dk 40 sn | | 3840×2160 H.264, 1.755 MB | | 74 MB |
 
 Super no Ura çıktısı eski betikle üretildi (23 kare eksik, bazı kareler tekrarlı); boyuta etkisi küçüktür.
@@ -203,7 +203,7 @@ Yakın kesitler (soldan sağa: kaynak, x2, seçilen ölçek):
 - Tırtıklar ve sıkıştırma izleri belirgin biçimde azaldı, bu sahnelerde gözler ve çizgiler bozulmadı.
 - Görüntüye gömülü yazı ve logolar da netleşiyor, silinmiyor.
 - **Bleach tam bölüm x4 (ölçüldü):** 24,8 dakika, ortalama 23,6 kare/sn; aynı anda Kono da işleniyordu. Sondaki 2 kare dışında kareler tam, zamanlar ve ses kaynakla aynı.
-- Kono Oto Tomare! tam bölümü işleniyor; süresi bitince eklenecek.
+- **Kono Oto Tomare! tam bölüm x3, 4K (ölçüldü):** 54,8 dakika, ortalama 10,5 kare/sn; ilk 25 dakikada Bleach de işleniyordu, sonrasında kısa denemeler de yapıldı. Sondaki 2 kare dışında kareler tam, zamanlar ve ses kaynakla aynı.
 
 ## Bütün modeller (A100)
 
