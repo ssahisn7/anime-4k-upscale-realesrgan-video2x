@@ -106,6 +106,31 @@ Video2X 6.4.0, aynı model ve ölçek. Kareleri diske PNG yazmadan bellekte işl
 video2x.exe -i bolum.mp4 -o bolum_4k.mp4 -p realesrgan -s 2 --realesrgan-model realesr-animevideov3 -c libx264 -e crf=16 -e preset=medium
 ```
 
+## Dosya boyutu
+
+Tam bölümler, ses dahil. Çıktılar x264 medium CRF 16 (Anizium hariç). MB = 1.000.000 bayt.
+
+| Bölüm | Süre | Kaynak | Çıktı | Artış | Çıktı, dakika başına |
+|---|---|---|---|---|---|
+| Super no Ura de Yani Suu Futari 1 | 23 dk 53 sn | 1080p H.264, 347 MB | x2, 3840×2160, 2.063 MB | ~6 kat | 86 MB |
+| Naruto: Sunny Side Battle | 11 dk 27 sn | 704×464 H.264, 80 MB | x4, 2816×1856, 799 MB | ~10 kat | 70 MB |
+| Bleach 208 | 24 dk 22 sn | 704×396 HEVC, 54 MB | x4, 2816×1584 | işleniyor | |
+| Kono Oto Tomare! 1 | 23 dk 55 sn | 1280×720 HEVC, 77 MB | x3, 3840×2160 | işleniyor | |
+| Karşılaştırma: Anizium 4K (Super no Ura 1) | 23 dk 40 sn | | 3840×2160 H.264, 1.755 MB | | 74 MB |
+
+Super no Ura çıktısı eski betikle üretildi (23 kare eksik, bazı kareler tekrarlı); boyuta etkisi küçüktür.
+
+Ölçeğin boyuta etkisi (sessiz kısa kliplerden, dakika başına). Satırlar kendi içinde karşılaştırılmalı, Naruto klipleri CRF 14 ile yazıldı:
+
+| Bölüm | x2 | x3 | x4 | x4 ağır model |
+|---|---|---|---|---|
+| Naruto (CRF 14) | 24 MB | 52 MB | 92 MB | 71 MB |
+| Bleach (CRF 16) | 19 MB | | 64 MB | |
+| Kono Oto Tomare! (CRF 16) | 29 MB | 62 MB | | |
+
+- x2 yerine x4 seçmek dosyayı bu kliplerde 3-4 kat büyütüyor.
+- Boyut sahneye göre değişir: hareketli ve ayrıntılı bölümler daha çok yer kaplar.
+
 ## Google Colab denemesi
 
 Aynı klip, aynı model ağırlıkları; NVIDIA kartta PyTorch (`torch.compile`, fp16) ile. Betik: [betikler/colab_olcum.py](betikler/colab_olcum.py). Hızlar video okuma ve kaydetme dahil.
