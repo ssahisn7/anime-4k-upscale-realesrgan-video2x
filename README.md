@@ -89,7 +89,8 @@ Video2X 6.4.0, aynı model ve ölçek. Kareleri diske PNG yazmadan bellekte işl
 
 - [Bir kullanıcının aynı kartla bildirdiği ~17 kare/sn](https://github.com/k4yt3x/video2x/issues/1508) 1080p'de çıkmadı; 720p kaynaktaki hıza yakın. Bildirimde çözünürlük yazmıyor.
 - Aynı klip düzeltilmiş betikle 68 sn, Video2X ile 35 sn sürdü; görüntü gözle ayırt edilemiyor (SSIM 0,995, PSNR 46,8 dB).
-- Klipte kare sayısı ve sırası kaynakla aynı, renk doğru (BT.709), ses kopyalandı. **Tam bölüm denenmedi**; uzun videoda kare sayısı kaynakla karşılaştırılmalı.
+- Klipte kare sırası kaynakla aynı, renk doğru (BT.709), ses kopyalandı. **Tam bölüm denenmedi.**
+- Bilinen kusur: Video2X 6.4.0 videonun en sonundaki birkaç kareyi yazmıyor (kısa kliplerin üçünde 2 kare, 0,08 sn; 528 karelik klipte hiç); çözücüde kalan kareler boşaltılmıyor. Ortada kayıp görülmedi.
 - Güvenlik: kaynak kodda ağ, süreç başlatma ya da dosya silme çağrısı bulunmadı; Defender temiz. Windows dosyası imzasız ve geliştirici özet yayımlamıyor. Denenen ZIP'in SHA-256'sı: `0337B6DCAE2BAD2FD13E43FBDB73EF728D2F6289F37CC3617E87AC3A1A5CF793`
 
 ```
@@ -97,6 +98,16 @@ video2x.exe -i bolum.mp4 -o bolum_4k.mp4 -p realesrgan -s 2 --realesrgan-model r
 ```
 
 ## Kullanım
+
+### Önerilen: Video2X
+
+`betikler/video2x_buyut.bat` ve `video2x_buyut.ps1` dosyalarını Real-ESRGAN klasörüne, Video2X'i `tools\video2x\` altına koy. Videoyu (ya da birkaçını) `.bat` üzerine sürükle.
+
+- Birden fazla videoda aynı anda iki tanesi işlenir, biten yerine sıradaki geçer.
+- Çıktı `output\<ad>_video2x_x2.mp4`; var olan çıktının üzerine yazmaz.
+- Kareler kaynakla karşılaştırılır: sondaki en fazla 5 kare dışında eksik ya da zaman kayması varsa `[TAMAM]` yazmaz. Ses kaymasında uyarır.
+
+### Eski yol
 
 `betikler/video_buyut.bat` dosyasını Real-ESRGAN klasörüne koy (yanında `realesrgan-ncnn-vulkan.exe`, `models\`, `tools\ffmpeg\bin\`), videoyu üzerine sürükle: model `1`, ölçek `2`, süre `0`. Sonda iki kare sayısı aynı olmalı. `video_buyut.eski.bat` yalnız karşılaştırma için duruyor.
 
