@@ -97,6 +97,22 @@ Video2X 6.4.0, aynı model ve ölçek. Kareleri diske PNG yazmadan bellekte işl
 video2x.exe -i bolum.mp4 -o bolum_4k.mp4 -p realesrgan -s 2 --realesrgan-model realesr-animevideov3 -c libx264 -e crf=16 -e preset=medium
 ```
 
+## Google Colab denemesi
+
+Aynı klip, aynı model ağırlıkları; NVIDIA kartta PyTorch (`torch.compile`, fp16) ile. Betik: [betikler/colab_olcum.py](betikler/colab_olcum.py). Hızlar video okuma ve kaydetme dahil.
+
+| Kart | kare/sn | 24 dk'lık bölüm (hesap) | Harcama |
+|---|---|---|---|
+| L4 (NVENC H.264) | 9,1 | ~1 saat 5 dk | saatte 2,73 birim, bölüm başına ~3 |
+| L4 (x264 medium CRF 16) | 8,3 | ~1 saat 10 dk | |
+| T4 (NVENC H.264) | 2,9 | ~3 saat 20 dk | saatte 1,32 birim |
+| A100, G4 | ölçülemedi | | 23 Aralık 2026'da boş kart verilmedi |
+
+- Görüntü Video2X ile aynı düzeyde: SSIM 0,994.
+- RX 9070 XT ile farkın bir kısmı programdan geliyor (Video2X/Vulkan'a karşı PyTorch/CUDA), kartların doğrudan yarışı değil.
+- L4'te aynı anda 1 yerine 8 kare işlemek hızlandırmadı (6,7 → 6,4 kare/sn): sınır bellek değil, hesap gücü.
+- Yükleme ve indirme süreye dahil değil (bölüm ~350 MB, 4K çıktı ~2 GB).
+
 ## Kullanım
 
 ### Önerilen: Video2X
