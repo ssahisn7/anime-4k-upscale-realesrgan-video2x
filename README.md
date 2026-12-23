@@ -113,6 +113,24 @@ Aynı klip, aynı model ağırlıkları; NVIDIA kartta PyTorch (`torch.compile`,
 - L4'te aynı anda 1 yerine 8 kare işlemek hızlandırmadı (6,7 → 6,4 kare/sn): sınır bellek değil, hesap gücü.
 - Yükleme ve indirme süreye dahil değil (bölüm ~350 MB, 4K çıktı ~2 GB).
 
+## Düşük çözünürlüklü kaynak: Naruto (704×464, 25 kare/sn)
+
+Windows, RX 9070 XT, Video2X, x264 medium CRF 14. Üç sahneden kesilmiş 303 karelik klip, birer tur. Bölüm 11 dk 27 sn (17.169 kare).
+
+| Ölçek ve model | Çıktı | İşlem hızı (kare/sn) | Tam bölüm (hesap) |
+|---|---|---|---|
+| x2 `realesr-animevideov3` | 1408×928 | 37,9 | ~8 dk |
+| x3 `realesr-animevideov3` | 2112×1392 | 30,3 | ~9 dk |
+| **x4 `realesr-animevideov3` (seçilen)** | 2816×1856 | 21,6 | ~13 dk |
+| x4 `realesrgan-plus-anime` | 2816×1856 | 4,5 | ~1 saat 3 dk |
+
+![Yüz: kaynak, x2, x3, x4, ağır model](kareler/karsilastirma/naruto-yuz.jpg)
+![Çöl: kaynak, x2, x3, x4, ağır model](kareler/karsilastirma/naruto-col.jpg)
+
+- x2, x3 ve x4 birbirine çok yakın; asıl fark kaynak ile x2 arasında.
+- Ağır model daha keskin ama gözleri ve ince çizgileri bozuyor.
+- Tam bölüm x4 ile işleniyor; gerçek süresi bitince eklenecek.
+
 ## Kullanım
 
 ### Önerilen: Video2X
