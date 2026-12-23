@@ -115,6 +115,12 @@ Aynı klip, aynı model ağırlıkları; NVIDIA kartta PyTorch (`torch.compile`,
 
 ## Düşük çözünürlüklü kaynak: Naruto (704×464, 25 kare/sn)
 
+**Sonuç (x4):** tam boy görmek için resme tıkla.
+
+[![Naruto, x4 büyütülmüş kare](kareler/sonra/naruto-x4.jpg)](kareler/sonra/naruto-x4.jpg)
+
+Aynı karenin [büyütülmeden önceki hali](kareler/once/naruto-464p.jpg).
+
 Windows, RX 9070 XT, Video2X, x264 medium CRF 14. Üç sahneden kesilmiş 303 karelik klip, birer tur. Bölüm 11 dk 27 sn (17.169 kare).
 
 | Ölçek ve model | Çıktı | İşlem hızı (kare/sn) | Tam bölüm (hesap) |
