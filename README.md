@@ -1,6 +1,6 @@
 # Anime'yi yapay zekâyla 4K'ya büyütme: Real-ESRGAN ve Video2X ile hız ve kalite testleri (RX 9070 XT, Windows, Linux, Google Colab)
 
-> **English summary:** Real-world tests of AI anime upscaling to 4K with Real-ESRGAN (`realesr-animevideov3`) and Video2X on an AMD RX 9070 XT. Video2X upscales 1080p to 4K at about 7 fps on Windows and 6 fps on Ubuntu; a Google Colab L4 running the same model in PyTorch reaches about 9 fps. Includes before/after frames, scale comparisons (x2, x3, x4), and drag-and-drop Windows scripts. The rest of this page is in Turkish.
+> **English summary:** Real-world tests of AI anime upscaling to 4K with Real-ESRGAN (`realesr-animevideov3`) and Video2X on an AMD RX 9070 XT. Video2X upscales 1080p to 4K at about 7 fps on Windows and 6 fps on Ubuntu; running the same model in PyTorch on Google Colab reaches about 9 fps on an L4 and 39 fps on an A100 (x264 veryfast). Includes before/after frames, scale comparisons (x2, x3, x4), and drag-and-drop Windows scripts. The rest of this page is in Turkish.
 
 396p, 464p, 720p ve 1080p anime bölümlerini ev bilgisayarında 4K'ya kadar büyütme denemelerinin kaydı. Gerçek ölçümler, öncesi/sonrası kareler, karşılaşılan hatalar ve hazır Windows betikleri burada.
 
@@ -8,7 +8,7 @@
 - **Ne kadar sürer?** 24 dakikalık 1080p bölüm: eski betikle ~3 saat, Video2X ile ~1 saat 25 dakika (kısa klip hızından hesap).
 - **Hangi ölçek?** Düşük çözünürlüklü kaynaklarda [x2, x3 ve x4 karşılaştırması](#düşük-çözünürlüklü-kaynak-naruto-704464-25-karesn).
 - **Windows mu Linux mu?** [Aynı bilgisayarda ölçüm](#linux-daha-hızlı-mı): Windows ~%15 önde.
-- **Bulut kartı değer mi?** [Google Colab L4 ve T4 sonuçları](#google-colab-denemesi).
+- **Bulut kartı değer mi?** [Google Colab A100, L4 ve T4 sonuçları](#google-colab-denemesi).
 - **Hazır betik:** videoyu üzerine sürükle, [4K çıktısını al](#kullanım).
 
 **Test sistemi:** Radeon RX 9070 XT 16 GB · Ryzen 5 7500F (6/12) · 32 GB RAM · Windows 11
@@ -114,7 +114,7 @@ Tam bölümler, ses dahil. Çıktılar x264 medium CRF 16 (Anizium hariç). MB =
 |---|---|---|---|---|---|
 | Super no Ura de Yani Suu Futari 1 | 23 dk 53 sn | 1080p H.264, 347 MB | x2, 3840×2160, 2.063 MB | ~6 kat | 86 MB |
 | Naruto: Sunny Side Battle | 11 dk 27 sn | 704×464 H.264, 80 MB | x4, 2816×1856, 799 MB | ~10 kat | 70 MB |
-| Bleach 208 | 24 dk 22 sn | 704×396 HEVC, 54 MB | x4, 2816×1584 | işleniyor | |
+| Bleach 208 | 24 dk 22 sn | 704×396 HEVC, 54 MB | x4, 2816×1584, 1.587 MB | ~30 kat | 65 MB |
 | Kono Oto Tomare! 1 | 23 dk 55 sn | 1280×720 HEVC, 77 MB | x3, 3840×2160 | işleniyor | |
 | Karşılaştırma: Anizium 4K (Super no Ura 1) | 23 dk 40 sn | | 3840×2160 H.264, 1.755 MB | | 74 MB |
 
@@ -137,12 +137,15 @@ Aynı klip, aynı model ağırlıkları; NVIDIA kartta PyTorch (`torch.compile`,
 
 | Kart | kare/sn | 24 dk'lık bölüm (hesap) | Harcama |
 |---|---|---|---|
+| **A100 40 GB (x264 veryfast CRF 16)** | **39,3** | **~15 dk** | saatte 9,59 birim, bölüm başına ~2,3 |
+| A100 40 GB (x264 medium CRF 16) | 16,8 | ~34 dk | bölüm başına ~5,5 |
 | L4 (NVENC H.264) | 9,1 | ~1 saat 5 dk | saatte 2,73 birim, bölüm başına ~3 |
 | L4 (x264 medium CRF 16) | 8,3 | ~1 saat 10 dk | |
 | T4 (NVENC H.264) | 2,9 | ~3 saat 20 dk | saatte 1,32 birim |
-| A100, G4 | ölçülemedi | | 23 Aralık 2026'da boş kart verilmedi |
+| G4 | ölçülemedi | | 23 Aralık 2026'da boş kart verilmedi |
 
-- Görüntü Video2X ile aynı düzeyde: SSIM 0,994.
+- Görüntü Video2X ile aynı düzeyde: SSIM 0,994 (A100 veryfast 0,994, medium 0,994).
+- A100'de model tek başına 43,5 kare/sn. NVENC olmadığı için kayıt işlemcide (12 vCPU) yapılıyor; `medium` ayarında darboğaz kart değil, işlemci. Betik: [betikler/colab_olcum_a100.py](betikler/colab_olcum_a100.py).
 - RX 9070 XT ile farkın bir kısmı programdan geliyor (Video2X/Vulkan'a karşı PyTorch/CUDA), kartların doğrudan yarışı değil.
 - L4'te aynı anda 1 yerine 8 kare işlemek hızlandırmadı (6,7 → 6,4 kare/sn): sınır bellek değil, hesap gücü.
 - Yükleme ve indirme süreye dahil değil (bölüm ~350 MB, 4K çıktı ~2 GB).
@@ -197,7 +200,8 @@ Yakın kesitler (soldan sağa: kaynak, x2, seçilen ölçek):
 
 - Tırtıklar ve sıkıştırma izleri belirgin biçimde azaldı, bu sahnelerde gözler ve çizgiler bozulmadı.
 - Görüntüye gömülü yazı ve logolar da netleşiyor, silinmiyor.
-- Tam bölümler işleniyor; süreleri bitince eklenecek.
+- **Bleach tam bölüm x4 (ölçüldü):** 24,8 dakika, ortalama 23,6 kare/sn; aynı anda Kono da işleniyordu. Sondaki 2 kare dışında kareler tam, zamanlar ve ses kaynakla aynı.
+- Kono Oto Tomare! tam bölümü işleniyor; süresi bitince eklenecek.
 
 ## Kullanım
 
