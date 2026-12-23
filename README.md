@@ -1,10 +1,17 @@
-# Anime 4K büyütme denemeleri (RX 9070 XT)
+# Anime'yi yapay zekâyla 4K'ya büyütme: Real-ESRGAN ve Video2X ile hız ve kalite testleri (RX 9070 XT, Windows, Linux, Google Colab)
 
-1080p anime bölümünü Real-ESRGAN ile 4K'ya büyütme denemelerinin kaydı: ne denendi, ne bozuldu, nasıl düzeldi, ne kadar sürdü.
+396p, 464p, 720p ve 1080p anime bölümlerini ev bilgisayarında 4K'ya kadar büyütme denemelerinin kaydı. Gerçek ölçümler, öncesi/sonrası kareler, karşılaşılan hatalar ve hazır Windows betikleri burada.
 
-**Sistem:** Radeon RX 9070 XT 16 GB · Ryzen 5 7500F (6/12) · 32 GB RAM · Windows 11
-**Program:** `realesrgan-ncnn-vulkan` 20220424 (Vulkan) + FFmpeg
-**Ayar:** model `realesr-animevideov3`, ölçek 2 (1920x1080 → 3840x2160), x264 medium CRF 16
+**Ne bulabilirsin?**
+- **Ne kadar sürer?** 24 dakikalık 1080p bölüm: eski betikle ~3 saat, Video2X ile ~1 saat 25 dakika (kısa klip hızından hesap).
+- **Hangi ölçek?** Düşük çözünürlüklü kaynaklarda [x2, x3 ve x4 karşılaştırması](#düşük-çözünürlüklü-kaynak-naruto-704464-25-karesn).
+- **Windows mu Linux mu?** [Aynı bilgisayarda ölçüm](#linux-daha-hızlı-mı): Windows ~%15 önde.
+- **Bulut kartı değer mi?** [Google Colab L4 ve T4 sonuçları](#google-colab-denemesi).
+- **Hazır betik:** videoyu üzerine sürükle, [4K çıktısını al](#kullanım).
+
+**Test sistemi:** Radeon RX 9070 XT 16 GB · Ryzen 5 7500F (6/12) · 32 GB RAM · Windows 11
+**Programlar:** Video2X 6.4.0 ve `realesrgan-ncnn-vulkan` 20220424 (Vulkan), FFmpeg
+**Model:** `realesr-animevideov3`, çıktı x264 medium CRF 16
 
 ## Öncesi ve sonrası
 
@@ -179,4 +186,4 @@ Yakın kesitler (soldan sağa: kaynak, x2, seçilen ölçek):
 
 `betikler/video_buyut.bat` dosyasını Real-ESRGAN klasörüne koy (yanında `realesrgan-ncnn-vulkan.exe`, `models\`, `tools\ffmpeg\bin\`), videoyu üzerine sürükle: model `1`, ölçek `2`, süre `0`. Sonda iki kare sayısı aynı olmalı. `video_buyut.eski.bat` yalnız karşılaştırma için duruyor.
 
-Kareler "Super no Ura de Yani Suu Futari" 1. bölümünden, kişisel teknik karşılaştırma içindir; hakları sahiplerine aittir.
+Kareler "Super no Ura de Yani Suu Futari", "Naruto Shippuuden: Sunny Side Battle", "Bleach" ve "Kono Oto Tomare!" animelerinden, yalnız teknik karşılaştırma içindir; hakları sahiplerine aittir. Bu depoda video yoktur.
