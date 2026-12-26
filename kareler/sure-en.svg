@@ -1,9 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 306" role="img" aria-label="How long does a 24-minute 1080p episode take to reach 4K?" font-family="system-ui,Segoe UI,Noto Sans,Helvetica,Arial,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 352" role="img" aria-label="How long does a 24-minute 1080p episode take to reach 4K?" font-family="system-ui,Segoe UI,Noto Sans,Helvetica,Arial,sans-serif">
 <style>.z{fill:#ffffff}.t{fill:#191919}.s{fill:#666666}.g{fill:#b8b8b8}.v{fill:#257de0}.e{stroke:#cfcfcf}@media(prefers-color-scheme:dark){.z{fill:#191919}.t{fill:#efefef}.s{fill:#9c9c9c}.g{fill:#5c5c5c}.v{fill:#338ced}.e{stroke:#444444}}</style>
-<rect class="z" width="860" height="306" rx="8"/>
+<rect class="z" width="860" height="352" rx="8"/>
 <text class="t" x="24" y="38" font-size="20" font-weight="600">How long does a 24-minute 1080p episode take to reach 4K?</text><text class="s" x="24" y="62" font-size="14">RX 9070 XT, same Real-ESRGAN model, encoding included. Shorter is better.</text>
 <text class="t" x="244" y="105" font-size="15" text-anchor="end">Real-ESRGAN app (PNG)</text><path class="g" d="M256 88h455.0a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-455.0z"/><text class="t" x="725.0" y="105" font-size="15">~3 h</text>
 <text class="t" x="244" y="151" font-size="15" text-anchor="end">Video2X</text><path class="g" d="M256 134h212.7a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-212.7z"/><text class="t" x="482.8" y="151" font-size="15">~1 h 25 min*</text>
 <text class="t" x="244" y="197" font-size="15" text-anchor="end">2x Video2X + skipping repeats</text><path class="g" d="M256 180h85.2a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-85.2z"/><text class="t" x="355.2" y="197" font-size="15">~35 min*</text>
-<text class="t" x="244" y="243" font-size="15" text-anchor="end" font-weight="700">Our DirectML tool</text><path class="v" d="M256 226h38.3a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-38.3z"/><text class="t" x="308.3" y="243" font-size="15" font-weight="700">16.6 min</text>
-<line class="e" x1="256" x2="256" y1="80" y2="258"/><text class="s" x="24" y="288" font-size="13">* Estimated from the speed on a shorter section; the others were measured on a full episode.</text></svg>
+<text class="t" x="244" y="243" font-size="15" text-anchor="end">DirectML, no skipping</text><path class="v" d="M256 226h57.7a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-57.7z"/><text class="t" x="327.7" y="243" font-size="15">~24 min*</text>
+<text class="t" x="244" y="289" font-size="15" text-anchor="end" font-weight="700">DirectML + skipping repeats</text><path class="v" d="M256 272h38.3a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-38.3z"/><text class="t" x="308.3" y="289" font-size="15" font-weight="700">16.6 min</text>
+<line class="e" x1="256" x2="256" y1="80" y2="304"/><text class="s" x="24" y="334" font-size="13">* Estimated from the speed on a shorter section; the others were measured on a full episode.</text></svg>

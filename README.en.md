@@ -4,7 +4,7 @@
 
 A drag-and-drop Windows tool that turns a 1080p anime episode into 4K on a home PC **in less time than the episode lasts**: **5.3x faster** than Video2X with the same model, and the picture looks the same. It comes with all our tests on 396p, 464p, 720p and 1080p sources: real measurements, before/after frames and the bugs we ran into.
 
-[![24-minute episode: Real-ESRGAN app ~3 hours, Video2X ~1 hour 25 minutes, 2x Video2X with repeat skipping ~35 minutes, our DirectML tool 16.6 minutes](kareler/hiz-en.svg)](#directml-tool-a-24-minute-episode-in-166-minutes)
+[![24-minute episode: Real-ESRGAN app ~3 hours, Video2X ~1 hour 25 minutes, 2x Video2X with repeat skipping ~35 minutes, DirectML without skipping ~24 minutes, DirectML with repeat skipping 16.6 minutes](kareler/sure-en.svg)](#directml-tool-a-24-minute-episode-in-166-minutes)
 
 **What's here?**
 - **The fastest way:** [the DirectML tool](#directml-tool-a-24-minute-episode-in-166-minutes), why it is fast and [how to set it up](#fastest-directml).
@@ -30,13 +30,14 @@ On an RX 9070 XT, a 23 min 53 s 1080p episode became 4K in **16.6 minutes**: **3
 
 ### How fast is it?
 
-Three methods on the same 5-minute section (7193 frames), with the same model (`realesr-animevideov3`) and encoding (x264 medium CRF 16), encoding included, 1080p → 4K:
+Four methods on the same 5-minute section (7193 frames), with the same model (`realesr-animevideov3`) and encoding (x264 medium CRF 16), encoding included, 1080p → 4K:
 
 | Method | Time | fps | Speed |
 |---|---|---|---|
 | Video2X | 17 min 40 s | 6.8 | 1x |
 | Skipping repeats + 2 Video2X at once (`video2x_hizli.ps1`) | 7 min 24 s | 16.2 | 2.4x |
-| **DirectML tool** (`directml_buyut.bat`) | **3 min 20 s** | **36.0** | **5.3x** |
+| DirectML tool, repeat skipping **off** (every frame upscaled) | 5 min 5 s | 23.7 | 3.5x |
+| **DirectML tool, repeat skipping on** (`directml_buyut.bat`) | **3 min 20 s** | **36.0** | **5.3x** |
 
 Other sources with the DirectML tool:
 
@@ -44,11 +45,10 @@ Other sources with the DirectML tool:
 |---|---|---|---|
 | 1080p, full episode | 3840×2160 (x2) | **34.5** | 24 min |
 | 1080p, vivid colours on | 3840×2160 (x2) | 35.1 | 3 min |
-| 1080p, repeat skipping **off** | 3840×2160 (x2) | 21.1 | 12 s |
 | 720p | 3840×2160 (x3) | 32.7 | 12 s |
 | 396p | 2816×1584 (x4) | 57.6 | 12 s |
 
-Start-up time lowers the speed on 12-second clips; the same clip ran at 27.4 fps with repeat skipping on.
+Start-up time lowers the speed on 12-second clips. If you want every frame upscaled, a 24-minute episode takes ~24 minutes (estimated from the 5-minute run), roughly the length of the video itself.
 
 ### Why is it so fast?
 
@@ -193,7 +193,8 @@ The first row was made with the old script (23 frames missing, some duplicated; 
 |---|---|---|---|
 | Video2X | 420 MB | 84 MB | |
 | Skipping repeats + 2 Video2X | 431 MB | 86 MB | +3% |
-| **DirectML tool** | **385 MB** | **77 MB** | **-8%** |
+| DirectML tool, repeat skipping off | 389 MB | 78 MB | -7% |
+| **DirectML tool, repeat skipping on** | **385 MB** | **77 MB** | **-8%** |
 
 The vivid colour option makes the file ~4% larger (231 MB instead of 222 MB on a 3-minute clip).
 

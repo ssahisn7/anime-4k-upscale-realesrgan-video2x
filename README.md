@@ -4,7 +4,7 @@
 
 1080p anime bölümünü ev bilgisayarında, **kendi süresinden kısa sürede** 4K yapan sürükle-bırak Windows aracı: aynı modelle Video2X'ten **5,3 kat hızlı**, görüntü gözle aynı. Yanında 396p, 464p, 720p ve 1080p kaynaklarla yapılan bütün testler: gerçek ölçümler, öncesi/sonrası kareler ve karşılaşılan hatalar.
 
-[![24 dakikalık bölüm: Real-ESRGAN programı ~3 saat, Video2X ~1 saat 25 dakika, 2 Video2X ve tekrar atlama ~35 dakika, DirectML aracımız 16,6 dakika](kareler/hiz-tr.svg)](#directml-aracı-24-dakikalık-bölüm-166-dakikada)
+[![24 dakikalık bölüm: Real-ESRGAN programı ~3 saat, Video2X ~1 saat 25 dakika, 2 Video2X ve tekrar atlama ~35 dakika, DirectML atlamadan ~24 dakika, DirectML ve tekrar atlama 16,6 dakika](kareler/sure-tr.svg)](#directml-aracı-24-dakikalık-bölüm-166-dakikada)
 
 **Ne bulabilirsin?**
 - **En hızlı yol:** [DirectML aracı](#directml-aracı-24-dakikalık-bölüm-166-dakikada), neden hızlı olduğu ve [nasıl kurulacağı](#en-hızlısı-directml).
@@ -28,13 +28,14 @@ RX 9070 XT ile 23 dk 53 sn'lik 1080p bölüm **16,6 dakikada** 4K oldu: **34,5 k
 
 ### Ne kadar hızlı?
 
-Üç yöntem aynı 5 dakikalık bölümde (7193 kare), aynı model (`realesr-animevideov3`) ve aynı kayıt ayarıyla (x264 medium CRF 16), video kaydı dahil, 1080p → 4K:
+Dört yöntem aynı 5 dakikalık bölümde (7193 kare), aynı model (`realesr-animevideov3`) ve aynı kayıt ayarıyla (x264 medium CRF 16), video kaydı dahil, 1080p → 4K:
 
 | Yöntem | Süre | kare/sn | Hız |
 |---|---|---|---|
 | Video2X | 17 dk 40 sn | 6,8 | 1x |
 | Tekrar atlama + aynı anda 2 Video2X (`video2x_hizli.ps1`) | 7 dk 24 sn | 16,2 | 2,4x |
-| **DirectML aracı** (`directml_buyut.bat`) | **3 dk 20 sn** | **36,0** | **5,3x** |
+| DirectML aracı, tekrar atlama **kapalı** (her kare büyütülür) | 5 dk 5 sn | 23,7 | 3,5x |
+| **DirectML aracı, tekrar atlama açık** (`directml_buyut.bat`) | **3 dk 20 sn** | **36,0** | **5,3x** |
 
 Diğer kaynaklar, DirectML aracıyla:
 
@@ -42,11 +43,10 @@ Diğer kaynaklar, DirectML aracıyla:
 |---|---|---|---|
 | 1080p, tam bölüm | 3840×2160 (x2) | **34,5** | 24 dk |
 | 1080p, canlı renk açık | 3840×2160 (x2) | 35,1 | 3 dk |
-| 1080p, tekrar atlama **kapalı** | 3840×2160 (x2) | 21,1 | 12 sn |
 | 720p | 3840×2160 (x3) | 32,7 | 12 sn |
 | 396p | 2816×1584 (x4) | 57,6 | 12 sn |
 
-12 saniyelik kliplerde açılış süresi hızı düşürür; aynı klip tekrar atlama açıkken 27,4 kare/sn verdi.
+12 saniyelik kliplerde açılış süresi hızı düşürür. Her kareyi büyütmek istersen 24 dakikalık bölüm ~24 dakika sürer (5 dakikalık ölçümden hesap), yani aşağı yukarı videonun kendi süresi kadar.
 
 ### Neden bu kadar hızlı?
 
@@ -191,7 +191,8 @@ Tam bölümler, ses dahil. Çıktılar x264 medium CRF 16 (Anizium hariç). MB =
 |---|---|---|---|
 | Video2X | 420 MB | 84 MB | |
 | Tekrar atlama + 2 Video2X | 431 MB | 86 MB | +%3 |
-| **DirectML aracı** | **385 MB** | **77 MB** | **-%8** |
+| DirectML aracı, tekrar atlama kapalı | 389 MB | 78 MB | -%7 |
+| **DirectML aracı, tekrar atlama açık** | **385 MB** | **77 MB** | **-%8** |
 
 Canlı renk seçeneği dosyayı ~%4 büyütüyor (3 dakikalık klipte 222 MB yerine 231 MB).
 
