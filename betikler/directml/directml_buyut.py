@@ -1,4 +1,4 @@
-import sys, os, json, time, queue, threading, ctypes, subprocess as sp
+import sys, os, json, time, queue, shutil, threading, ctypes, subprocess as sp
 from fractions import Fraction
 from pathlib import Path
 import numpy as np, onnxruntime as ort
@@ -34,7 +34,7 @@ def denetle(g, c, w, h, s):
     for i in range(8):
         a, b = h * i // 8, h * (i + 1) // 8
         if abs(float(y[a:b:4, ::4].mean()) - float(c[0, 0, a * s:b * s:4 * s, ::4 * s].mean())) > 12: raise Hata("ekran karti bozuk goruntu uretti (siyah ya da kaymis bolge); surucuyu guncelleyin")
-def isle(yol, olcek, atla, canli):
+def isle(yol, olcek, atla, canli, hedef=None):
     j, v = bilgi(yol); w, h = v["width"], v["height"]; hiz = Fraction(v["r_frame_rate"])
     if w % 2 or h % 2: raise Hata("tek sayili cozunurluk desteklenmiyor")
     en_cok = 4 if h <= 600 else 3 if h <= 800 else 2
@@ -45,12 +45,12 @@ def isle(yol, olcek, atla, canli):
     if n < 2: raise Hata("kareler sayilamadi")
     if np.abs(z - z[0] - np.arange(n) / float(hiz)).max() > .6 / float(hiz): raise Hata("kare hizi degisken; bu arac yalniz sabit kare hizini destekliyor")
     uz = Path(yol).suffix.lower(); uz = uz if uz in (".mp4", ".mkv") else ".mkv"
-    ck = KOK / "output"; ck.mkdir(exist_ok=True); son = ck / f"{Path(yol).stem}_directml_x{s}{'_canli' if canli else ''}{uz}"; yarim = son.with_name(son.stem + "_yarim" + uz)
+    ek = "" if not canli else "_canli" if canli == 20 else f"_canli{canli}"; ck = KOK / "output"; ck.mkdir(exist_ok=True); son = hedef or ck / f"{Path(yol).stem}_directml_x{s}{ek}{uz}"; yarim = son.with_name(son.stem + "_yarim" + uz)
     if son.exists(): print(f"  [ATLANDI] Zaten var: {son.name}"); return True
     cs = v.get("color_space", "unknown"); m = "bt601" if cs in ("smpte170m", "bt470bg") or cs not in ("bt709",) and h <= 576 else "bt709"
     if cs.startswith("bt2020"): raise Hata("HDR kaynak desteklenmiyor")
     et = cs if cs in ("smpte170m", "bt470bg", "bt709") else ("smpte170m" if m == "bt601" else "bt709"); ilk = "smpte170m" if m == "bt601" else "bt709"
-    print(f"  {w}x{h} -> {w*s}x{h*s} (x{s}), {n} kare, {float(hiz):.3f} kare/sn, renk {et}, tekrar kareler {'atlanacak' if atla else 'atlanmayacak'}, renkler {'%20 canli' if canli else 'kaynaktaki gibi'}", flush=True)
+    print(f"  {w}x{h} -> {w*s}x{h*s} (x{s}), {n} kare, {float(hiz):.3f} kare/sn, renk {et}, tekrar kareler {'atlanacak' if atla else 'atlanmayacak'}, renkler {f'%{canli} canli' if canli else 'kaynaktaki gibi'}", flush=True)
     so = ort.SessionOptions(); so.enable_mem_pattern = False; so.log_severity_level = 3
     for ad, d in (("H", h), ("W", w), ("H2", h // 2), ("W2", w // 2)): so.add_free_dimension_override_by_name(ad, d)
     ot = ort.InferenceSession(str(KOK / f"modeller/animevideov3-x{s}-{m}.onnx"), so, providers=["DmlExecutionProvider"])
@@ -93,7 +93,7 @@ def isle(yol, olcek, atla, canli):
             son_k, say = b, 1; durum["benzersiz"] += 1
         if son_k is not None: koy(gq, (son_k, say))
         koy(gq, None)
-    doy = np.array([1.2 if canli else 1.0], np.float16)
+    doy = np.array([1 + canli / 100], np.float16)
     def buyut():
         while (x := al(gq)) is not None:
             g, say = x; y, uv = ot.run(None, {"Y": g[:N].reshape(1, 1, h, w), "UV": g[N:].reshape(1, 2, h // 2, w // 2), "doygunluk": doy}); denetle(g, y, w, h, s); koy(cq, (y, uv, say))
@@ -125,6 +125,38 @@ def isle(yol, olcek, atla, canli):
             elif np.abs((c - c[0]) - (z - z[0])).max() > .6 / float(hiz): hata.append("kare zamanlari tutmuyor")
     if hata: yarim.unlink(missing_ok=True); raise Hata("; ".join(hata))
     yarim.rename(son); print(f"  [TAMAM] {son.name}\n  {sure/60:.1f} dk, {n/sure:.1f} kare/sn, buyutulen kare {durum['benzersiz']}/{n} (%{100*durum['benzersiz']/n:.0f})", flush=True); return True
+def ornek_yap(yol, olcek, atla, kls):
+    j, v = bilgi(yol); r = sp.run([FP, "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", yol], capture_output=True, text=True)
+    try: sure = float(r.stdout.strip())
+    except ValueError: raise Hata("videonun suresi okunamadi")
+    kes = kls / "kesit.mkv"; r = sp.run([FF, "-nostdin", "-v", "error", "-y", "-ss", f"{max(0, sure / 2 - 7.5):.3f}", "-i", yol, "-t", "15", "-map", f"0:{v['index']}", "-map", "0:a:0?", "-map_chapters", "-1", "-c:v", "libx264", "-preset", "ultrafast", "-qp", "0", "-pix_fmt", "yuv420p", "-c:a", "aac", str(kes)], capture_output=True, text=True)
+    if r.returncode: raise Hata("ornek kesilemedi: " + r.stderr.strip()[-300:])
+    buyuk = kls / "buyuk.mkv"; isle(str(kes), olcek, atla, 0, buyuk); return buyuk
+def ornek_goster(buyuk, oran, kls):
+    yan = kls / f"ornek_{oran}_{time.time_ns() // 10**6}.mp4"; k = 1 + oran / 100; yazi = "drawtext=fontfile='C\\:/Windows/Fonts/arialbd.ttf':x=24:y=24:fontsize=40:fontcolor=white:box=1:boxcolor=black@0.6:boxborderw=12:text="
+    g = f"[0:v]scale=1920:-2,split[a][b];[a]{yazi}'KAYNAK RENGI'[s];[b]lutyuv=u='clip(128+(val-128)*{k},16,240)':v='clip(128+(val-128)*{k},16,240)',{yazi}'CANLI {oran}'[t];[s][t]hstack[o]"
+    r = sp.run([FF, "-nostdin", "-v", "error", "-y", "-i", str(buyuk), "-filter_complex", g, "-map", "[o]", "-map", "0:a?", "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-pix_fmt", "yuv420p", "-c:a", "copy", str(yan)], capture_output=True, text=True)
+    if r.returncode: raise Hata("ornek hazirlanamadi: " + r.stderr.strip()[-300:])
+    print(f"  Ornek hazir: {yan}\n  Solda kaynak rengi, sagda %{oran} canli.", flush=True)
+    try: os.startfile(yan)
+    except (OSError, AttributeError): print("  Video acilamadi, dosyayi elle acin.")
+def ornekle(yol, olcek, atla):
+    kls = KOK / "output" / "_ornek"; shutil.rmtree(kls, ignore_errors=True); kls.mkdir(parents=True, exist_ok=True); oran = 20
+    print("\nVideonun ortasindan 15 saniyelik ornek hazirlaniyor...", flush=True); buyuk = ornek_yap(yol, olcek, atla, kls); ornek_goster(buyuk, oran, kls)
+    while True:
+        try: c = input(f"\nIzledikten sonra yazin. Nasil olsun?\n  K = kaynak rengi (soldaki)\n  C = canli, %{oran} (sagdaki)\n  5-50 arasi sayi = o oranla yeni ornek\n  I = iptal\nSecim: ").strip().lower().lstrip("%")
+        except EOFError: return None
+        if c == "k": return 0
+        if c == "c": return oran
+        if c in ("i", "\u0131", "i\u0307"): return None
+        if c.isdecimal() and 5 <= int(c) <= 50: oran = int(c); print("  Yeni ornek hazirlaniyor...", flush=True); ornek_goster(buyuk, oran, kls)
+        else: print("  Anlasilmadi, tekrar yazin.")
+def canli_oku(x):
+    x = x.lower().lstrip("%")
+    if x.isdecimal() and 0 <= int(x) <= 50: return int(x)
+    if x in ("e", "evet"): return 20
+    if x in ("h", "hayir"): return 0
+    raise SystemExit("[HATA] -Canli icin e, h ya da 0-50 arasi bir sayi yazin")
 def sor(metin, izin, varsayilan):
     while True:
         try: c = input(metin).strip().lower()
@@ -133,17 +165,25 @@ def sor(metin, izin, varsayilan):
         if c in izin: return izin[c]
         print("  Anlasilmadi, tekrar yazin.")
 def main():
-    a = sys.argv[1:]; olcek = atla = canli = None; dosya = []
+    a = sys.argv[1:]; olcek = atla = canli = ornek = None; dosya = []
     while a:
         x = a.pop(0)
         if x.lower() == "-olcek" and a: olcek = int(a.pop(0))
         elif x.lower() == "-atla" and a: atla = a.pop(0).lower() in ("e", "evet", "1")
-        elif x.lower() == "-canli" and a: canli = a.pop(0).lower() in ("e", "evet", "1")
+        elif x.lower() == "-canli" and a: canli = canli_oku(a.pop(0))
+        elif x.lower() == "-ornek" and a: ornek = a.pop(0).lower() in ("e", "evet", "1")
         else: dosya.append(x)
     if not dosya: print("Videolari directml_buyut.bat uzerine surukleyin."); return 1
     if olcek is None: olcek = sor("Olcek (2, 3, 4 ya da Enter = otomatik): ", {"2": 2, "3": 3, "4": 4, "0": 0}, 0)
     if atla is None: atla = sor("Tekrar eden kareler atlansin mi? Atlamak daha hizlidir, cikti ayni uzunlukta kalir. (E/h, Enter = evet): ", {"e": True, "evet": True, "h": False, "hayir": False}, True)
-    if canli is None: canli = sor("Renkler %20 canlandirilsin mi? (e/H, Enter = hayir, kaynaktaki gibi kalsin): ", {"e": True, "evet": True, "h": False, "hayir": False}, False)
+    if ornek is None: ornek = canli is None and sor("Renge karar vermek icin once 15 saniyelik ornek ister misiniz? (e/H, Enter = hayir): ", {"e": True, "evet": True, "h": False, "hayir": False}, False)
+    if ornek:
+        try:
+            canli = ornekle(str(Path(dosya[0]).resolve()), olcek, atla)
+            if canli is None: shutil.rmtree(KOK / "output" / "_ornek", ignore_errors=True); print("Iptal edildi, video islenmedi."); return 1
+            if len(dosya) > 1: print(f"  Bu secim {len(dosya)} videonun hepsine uygulanacak.")
+        except Hata as e: print(f"  [HATA] {e}")
+    if canli is None: canli = sor("Renkler %20 canlandirilsin mi? (e/H, Enter = hayir, kaynaktaki gibi kalsin): ", {"e": 20, "evet": 20, "h": 0, "hayir": 0}, 0)
     try: ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)
     except AttributeError: pass
     kotu = 0
@@ -151,5 +191,6 @@ def main():
         print(f"\n[{i}/{len(dosya)}] {Path(d).name}", flush=True)
         try: isle(str(Path(d).resolve()), olcek, atla, canli)
         except Hata as e: kotu += 1; print(f"  [HATA] {e}")
+    shutil.rmtree(KOK / "output" / "_ornek", ignore_errors=True)
     return 1 if kotu else 0
 if __name__ == "__main__": sys.exit(main())

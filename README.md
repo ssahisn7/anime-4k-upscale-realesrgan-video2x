@@ -65,7 +65,7 @@ DirectML ayrı bir büyütme programı değil, Windows'ta yapay zekâ modellerin
 
 - 5 dakikanın bütün kareleri Video2X çıktısıyla karşılaştırıldı: 255 üzerinden en büyük yerel fark 4,9; kayan ya da siyah kare yok. Gözle ayırt edemedik.
 - Tekrar atlama açık ve kapalı çıktılar arasındaki en büyük yerel fark 1,6.
-- **Renk** kaynaktakiyle aynı kalır (fark %2'nin altında). İstersen **canlı renk** seçeneği doygunluğu %20 artırır.
+- **Renk** kaynaktakiyle aynı kalır (fark %2'nin altında). İstersen **canlı renk** seçeneği doygunluğu %20 (ya da senin yazdığın oranda) artırır; karar vermeden önce 15 saniyelik yan yana örnek izleyebilirsin.
 - **Parlaklık:** Model açık tonları 3-4 seviye parlatıyordu; araç bunu düzeltip kaynağa eşitliyor.
 
 ### Sınırlar
@@ -371,8 +371,9 @@ tools\ffmpeg\bin\ffprobe.exe
 
 - **Ölçek sorulur:** Enter = otomatik (600 satıra kadar x4, 800'e kadar x3, üstü x2).
 - **Tekrar eden kareler atlansın mı?** Enter ya da E = atla (daha hızlı), H = her kareyi büyüt.
-- **Renkler %20 canlandırılsın mı?** Enter ya da H = kaynaktaki gibi kalır, E = daha canlı. Canlı çıktının adına `_canli` eklenir.
-- Sorusuz: `directml_buyut.bat -Olcek 0 -Atla e -Canli h bolum.mkv`
+- **Önce 15 saniyelik örnek ister misin?** E dersen videonun ortasından 15 saniyeyi seçtiğin ayarlarla büyütür (RX 9070 XT'de ~15 sn) ve oynatıcıda açar: solda kaynak rengi, sağda canlı renk. İzledikten sonra karar verirsin: `K` = kaynak rengi, `C` = canlı, `5-50` arası sayı = o oranla yeni örnek, `I` = iptal. Birden fazla videoda örnek ilkinden alınır, seçim hepsine uygulanır.
+- **Örnek istemezsen, renkler %20 canlandırılsın mı?** Enter ya da H = kaynaktaki gibi kalır, E = daha canlı. Canlı çıktının adına `_canli` eklenir (başka oranda `_canli35` gibi).
+- Sorusuz: `directml_buyut.bat -Olcek 0 -Atla e -Canli h bolum.mkv` (`-Canli` e, h ya da 0-50 arası bir yüzde alır)
 - Ses kopyalanır. `.mkv` kaynakta altyazı ve ekler de kopyalanır; `.mp4`'e konamayan altyazı için uyarır.
 - Çıktı `output\<ad>_directml_x2.mp4`; var olanın üzerine yazmaz. Kare sayısı ya da zamanı kaynakla tutmazsa `[TAMAM]` yazmaz ve yarım dosyayı siler.
 - `modeller\` içindeki dosyalar Real-ESRGAN'ın resmî ağırlıklarından `model_yap.py` ile üretildi.

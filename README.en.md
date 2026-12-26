@@ -67,7 +67,7 @@ DirectML is not a separate upscaler: it is Microsoft's library for running AI mo
 
 - Every frame of the 5 minutes was compared with the Video2X output: the largest local difference is 4.9 out of 255, with no shifted or black frames. We couldn't tell them apart by eye.
 - The largest local difference between outputs with skipping on and off is 1.6.
-- **Colour** stays the same as the source (within 2%). The optional **vivid colour** setting raises saturation by 20%.
+- **Colour** stays the same as the source (within 2%). The optional **vivid colour** setting raises saturation by 20% (or a percentage you type); you can watch a 15-second side-by-side sample before deciding.
 - **Brightness:** the model made light tones 3-4 levels brighter; the tool corrects this to match the source.
 
 ### Limits
@@ -373,8 +373,9 @@ tools\ffmpeg\bin\ffprobe.exe
 
 - **First question, scale (*Olcek*):** Enter = automatic (x4 up to 600 lines, x3 up to 800, x2 above that).
 - **Second question, skip repeated frames?** Enter or E = yes (faster), H = no, upscale every frame.
-- **Third question, make colours 20% more vivid?** Enter or H = no, keep the source colours; E = yes. Vivid outputs get `_canli` in the file name.
-- Without questions: `directml_buyut.bat -Olcek 0 -Atla e -Canli h episode.mkv` (`e` = yes, `h` = no)
+- **Third question, see a 15-second sample first?** With E, it upscales 15 seconds from the middle of the video with your settings (~15 s on an RX 9070 XT) and opens them in your player: source colours on the left, vivid on the right. After watching, you decide: `K` = source colours, `C` = vivid, a number from `5` to `50` = a new sample at that percentage, `I` = cancel. With several videos, the sample comes from the first one and the choice applies to all.
+- **Without a sample, make colours 20% more vivid?** Enter or H = no, keep the source colours; E = yes. Vivid outputs get `_canli` in the file name (`_canli35` and so on at other percentages).
+- Without questions: `directml_buyut.bat -Olcek 0 -Atla e -Canli h episode.mkv` (`e` = yes, `h` = no; `-Canli` also takes a percentage from 0 to 50)
 - Audio is copied. For `.mkv` sources, subtitles and attachments are copied too; it warns about subtitles that can't go into `.mp4`.
 - Output is `output\<name>_directml_x2.mp4`; existing outputs are not overwritten. If the frame count or timing doesn't match the source, it doesn't print `[TAMAM]` ("done") and deletes the partial file.
 - The files in `modeller\` were generated from Real-ESRGAN's official weights with `model_yap.py`.
