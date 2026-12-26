@@ -4,7 +4,7 @@
 
 A drag-and-drop Windows tool that turns a 1080p anime episode into 4K on a home PC **in less time than the episode lasts**: **5.3x faster** than Video2X with the same model, and the picture looks the same. It comes with all our tests on 396p, 464p, 720p and 1080p sources: real measurements, before/after frames and the bugs we ran into.
 
-[![24-minute episode: old script ~3 hours, Video2X ~1 hour 25 minutes, 2x Video2X with repeat skipping ~35 minutes, our DirectML tool 16.6 minutes](kareler/hiz-en.svg)](#directml-tool-a-24-minute-episode-in-166-minutes)
+[![24-minute episode: Real-ESRGAN app ~3 hours, Video2X ~1 hour 25 minutes, 2x Video2X with repeat skipping ~35 minutes, our DirectML tool 16.6 minutes](kareler/hiz-en.svg)](#directml-tool-a-24-minute-episode-in-166-minutes)
 
 **What's here?**
 - **The fastest way:** [the DirectML tool](#directml-tool-a-24-minute-episode-in-166-minutes), why it is fast and [how to set it up](#fastest-directml).
@@ -90,9 +90,9 @@ Four versions side by side: source, DirectML, DirectML with vivid colours (20%) 
 
 Full-size frames: [before (1080p)](kareler/once) · [after (4K)](kareler/sonra).
 
-## Bugs found in the old script
+## Bugs found in the old script (Real-ESRGAN app)
 
-This section is not about the DirectML tool; it covers `video_buyut.bat`, the script used in our first tests (it writes frames to disk as PNG).
+This section is not about the DirectML tool; it covers `video_buyut.bat`, the script used in our first tests. This is what "old script" means on this page: it runs Real-ESRGAN's own program (`realesrgan-ncnn-vulkan`) and writes frames to disk as PNG.
 
 | Symptom | Cause | Fix |
 |---|---|---|
@@ -107,7 +107,7 @@ The corrected script was tested on a 1000-frame clip: 1000/1000 frames, correct 
 
 **Anizium 4K:** Colours are 15-18% more saturated than the 1080p source, with no hue shift (measured on 8 frames). A second measurement on 12 aligned frames gave exactly 1.20x, the same for every colour. The source is a fansub release, so this can't be considered certain without comparing against the official broadcast.
 
-## Processing time of the old script
+## Processing time of the old script (Real-ESRGAN app)
 
 A 24-minute episode (34,357 frames), measured with the old script: ~152 s per 20 s chunk, **~3 hours in total**.
 
@@ -155,7 +155,7 @@ Video2X 6.4.0, same model and scale. It processes frames in memory without writi
 
 | Test | fps | 24 min episode (estimate) |
 |---|---|---|
-| Old script (measured on a full episode) | ~3.2 | ~3 h |
+| Old script, Real-ESRGAN app (measured on a full episode) | ~3.2 | ~3 h |
 | **Video2X, x2 (1080p → 4K)**, x264 medium CRF 16 (2 runs) | 6.8 and 7.0 | ~1 h 25 min |
 | Video2X, x2 (1080p → 4K), model only (2 runs) | 7.2 and 7.0 | |
 | Video2X, x2 (1080p → 4K), two instances at once | 8.4 total | ~1 h 10 min |

@@ -4,7 +4,7 @@
 
 1080p anime bölümünü ev bilgisayarında, **kendi süresinden kısa sürede** 4K yapan sürükle-bırak Windows aracı: aynı modelle Video2X'ten **5,3 kat hızlı**, görüntü gözle aynı. Yanında 396p, 464p, 720p ve 1080p kaynaklarla yapılan bütün testler: gerçek ölçümler, öncesi/sonrası kareler ve karşılaşılan hatalar.
 
-[![24 dakikalık bölüm: eski betik ~3 saat, Video2X ~1 saat 25 dakika, 2 Video2X ve tekrar atlama ~35 dakika, DirectML aracımız 16,6 dakika](kareler/hiz-tr.svg)](#directml-aracı-24-dakikalık-bölüm-166-dakikada)
+[![24 dakikalık bölüm: Real-ESRGAN programı ~3 saat, Video2X ~1 saat 25 dakika, 2 Video2X ve tekrar atlama ~35 dakika, DirectML aracımız 16,6 dakika](kareler/hiz-tr.svg)](#directml-aracı-24-dakikalık-bölüm-166-dakikada)
 
 **Ne bulabilirsin?**
 - **En hızlı yol:** [DirectML aracı](#directml-aracı-24-dakikalık-bölüm-166-dakikada), neden hızlı olduğu ve [nasıl kurulacağı](#en-hızlısı-directml).
@@ -88,9 +88,9 @@ Dört sürüm yan yana: kaynak, DirectML, DirectML canlı renk (%20) ve Anizium 
 
 Tam boy kareler: [önce (1080p)](kareler/once) · [sonra (4K)](kareler/sonra).
 
-## Eski betikte bulunan hatalar
+## Eski betikte (Real-ESRGAN programı) bulunan hatalar
 
-Bu bölüm DirectML aracıyla ilgili değildir; ilk denemelerde kullanılan `video_buyut.bat` içindir (kareleri PNG olarak diske yazar).
+Bu bölüm DirectML aracıyla ilgili değildir; ilk denemelerde kullanılan `video_buyut.bat` içindir. Sayfada "eski betik" denen yol budur: Real-ESRGAN'ın kendi programını (`realesrgan-ncnn-vulkan`) çalıştırır ve kareleri PNG olarak diske yazar.
 
 | Belirti | Neden | Çözüm |
 |---|---|---|
@@ -105,7 +105,7 @@ Düzeltilmiş betik 1000 karelik klipte denendi: 1000/1000 kare, sıra doğru, r
 
 **Anizium 4K:** Renkleri 1080p kaynağa göre %15-18 daha doygun, ton kayması yok (8 kare ölçümü). Hizalı 12 karelik ikinci ölçümde fark tam 1,20 kat çıktı ve bütün renklerde aynı. Kaynak bir fansub sürümü olduğu için resmi yayınla karşılaştırılmadan kesin sayılmaz.
 
-## Eski betiğin süresi
+## Eski betiğin (Real-ESRGAN programı) süresi
 
 24 dakikalık bölüm (34.357 kare), eski betikle ölçülen: 20 sn'lik parça başına ~152 sn, **toplam ~3 saat**.
 
@@ -153,7 +153,7 @@ Video2X 6.4.0, aynı model ve ölçek. Kareleri diske PNG yazmadan bellekte işl
 
 | Deneme | kare/sn | 24 dk'lık bölüm (hesap) |
 |---|---|---|
-| Eski betik (tam bölümde ölçüldü) | ~3,2 | ~3 saat |
+| Eski betik, Real-ESRGAN programı (tam bölümde ölçüldü) | ~3,2 | ~3 saat |
 | **Video2X, x2 (1080p → 4K)**, x264 medium CRF 16 (2 tur) | 6,8 ve 7,0 | ~1 saat 25 dk |
 | Video2X, x2 (1080p → 4K), yalnız model (2 tur) | 7,2 ve 7,0 | |
 | Video2X, x2 (1080p → 4K), aynı anda iki kopya | toplam 8,4 | ~1 saat 10 dk |
