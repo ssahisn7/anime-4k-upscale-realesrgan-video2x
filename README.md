@@ -91,12 +91,13 @@ Video2X 6.4.0, aynı model ve ölçek. Kareleri diske PNG yazmadan bellekte işl
 | Deneme | kare/sn | 24 dk'lık bölüm (hesap) |
 |---|---|---|
 | Eski betik (tam bölümde ölçüldü) | ~3,2 | ~3 saat |
-| Video2X, 1080p → 4K, x264 medium CRF 16 (2 tur) | 6,8 ve 7,0 | ~1 saat 25 dk |
-| Video2X, aynı anda iki kopya | toplam 8,4 | ~1 saat 10 dk |
-| Video2X, 720p → 1440p (yalnız model) | 15,9 | |
-| Video2X, 480p → 960p (yalnız model) | 34,0 | |
+| **Video2X, x2 (1080p → 4K)**, x264 medium CRF 16 (2 tur) | 6,8 ve 7,0 | ~1 saat 25 dk |
+| Video2X, x2 (1080p → 4K), yalnız model (2 tur) | 7,2 ve 7,0 | |
+| Video2X, x2 (1080p → 4K), aynı anda iki kopya | toplam 8,4 | ~1 saat 10 dk |
+| Video2X, x2 (720p → 1440p), yalnız model | 15,9 | |
+| Video2X, x2 (480p → 960p), yalnız model | 34,0 | |
 
-- [Bir kullanıcının aynı kartla bildirdiği ~17 kare/sn](https://github.com/k4yt3x/video2x/issues/1508) 1080p'de çıkmadı; 720p kaynaktaki hıza yakın. Bildirimde çözünürlük yazmıyor.
+- [Bir kullanıcının aynı kartla bildirdiği ~17 kare/sn](https://github.com/k4yt3x/video2x/issues/1508) 1080p kaynakta x2 ile çıkmadı, video kaydı kapalıyken bile (7,0-7,2); 720p kaynaktaki hıza yakın. Bildirimde çözünürlük yazmıyor.
 - Aynı klip düzeltilmiş betikle 68 sn, Video2X ile 35 sn sürdü; görüntü gözle ayırt edilemiyor (SSIM 0,995, PSNR 46,8 dB).
 - Klipte kare sırası kaynakla aynı, renk doğru (BT.709), ses kopyalandı. Üç tam bölüm Video2X ile işlendi: [Naruto](#düşük-çözünürlüklü-kaynak-naruto-704464-25-karesn) (464p), [Bleach ve Kono Oto Tomare!](#çok-sıkıştırılmış-kaynaklar-bleach-ve-kono-oto-tomare) (396p ve 720p). **1080p tam bölüm denenmedi**, süresi hesaptır.
 - Bilinen kusur: Video2X 6.4.0 videonun en sonundaki birkaç kareyi yazmıyor (kısa kliplerin üçünde ve Bleach ile Kono tam bölümlerinde 2 kare, 0,08 sn; 528 karelik klipte ve Naruto tam bölümünde hiç); çözücüde kalan kareler boşaltılmıyor. Ortada kayıp görülmedi.
@@ -105,6 +106,21 @@ Video2X 6.4.0, aynı model ve ölçek. Kareleri diske PNG yazmadan bellekte işl
 ```
 video2x.exe -i bolum.mp4 -o bolum_4k.mp4 -p realesrgan -s 2 --realesrgan-model realesr-animevideov3 -c libx264 -e crf=16 -e preset=medium
 ```
+
+## OpScale denemesi (Windows, RX 9070 XT)
+
+[OpScale](https://github.com/OpenScalerLabs/OpScale), yukarıdaki 17 kare/sn bildirimini yazan kişinin kendi programı: ONNX modelini DirectML ile çalıştırıyor. Aynı `realesr-animevideov3` x2 ağırlıkları, Video2X'in dosyasından ONNX'e çevrilerek kullanıldı. 1080p → 4K, birer tur:
+
+| Deneme | kare/sn |
+|---|---|
+| OpScale, 512 piksellik parçalar (120 kare, baştan sona) | 0,8 |
+| OpScale, 1120 piksellik parçalar (40 kare, yalnız büyütme aşaması) | 1,1 |
+| Aynı model DirectML ile, OpScale olmadan (yalnız model) | 7,7 |
+| Karşılaştırma: Video2X (yalnız model) | 7,0 ve 7,2 |
+
+- Yavaşlık modelden ya da DirectML'den değil: OpScale kareleri tek tek işliyor ve her 4K kareyi diske PNG olarak yazıyor.
+- Görüntü Video2X ile çok yakın (SSIM 0,997, küçültülmüş 60 karede). Çıktıda fazladan bir kare var (120 → 121) ve renk etiketi yok.
+- Güvenlik: kodun tamamı okundu; ağ bağlantısı yok, yalnız FFmpeg çalıştırıyor. Depoda hazır program ve model yok.
 
 ## Dosya boyutu
 

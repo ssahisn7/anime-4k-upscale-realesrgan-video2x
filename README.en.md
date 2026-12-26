@@ -93,12 +93,13 @@ Video2X 6.4.0, same model and scale. It processes frames in memory without writi
 | Test | fps | 24 min episode (estimate) |
 |---|---|---|
 | Old script (measured on a full episode) | ~3.2 | ~3 h |
-| Video2X, 1080p → 4K, x264 medium CRF 16 (2 runs) | 6.8 and 7.0 | ~1 h 25 min |
-| Video2X, two instances at once | 8.4 total | ~1 h 10 min |
-| Video2X, 720p → 1440p (model only) | 15.9 | |
-| Video2X, 480p → 960p (model only) | 34.0 | |
+| **Video2X, x2 (1080p → 4K)**, x264 medium CRF 16 (2 runs) | 6.8 and 7.0 | ~1 h 25 min |
+| Video2X, x2 (1080p → 4K), model only (2 runs) | 7.2 and 7.0 | |
+| Video2X, x2 (1080p → 4K), two instances at once | 8.4 total | ~1 h 10 min |
+| Video2X, x2 (720p → 1440p), model only | 15.9 | |
+| Video2X, x2 (480p → 960p), model only | 34.0 | |
 
-- [The ~17 fps one user reported with the same card](https://github.com/k4yt3x/video2x/issues/1508) was not reached at 1080p; it is close to the speed with a 720p source. The report doesn't state the resolution.
+- [The ~17 fps one user reported with the same card](https://github.com/k4yt3x/video2x/issues/1508) was not reached at x2 with a 1080p source, even with video encoding turned off (7.0-7.2); it is close to the speed with a 720p source. The report doesn't state the resolution.
 - The same clip took 68 s with the corrected script and 35 s with Video2X; the pictures are indistinguishable by eye (SSIM 0.995, PSNR 46.8 dB).
 - In the clip, frame order matches the source, colours are correct (BT.709) and audio was copied. Three full episodes were processed with Video2X: [Naruto](#low-resolution-source-naruto-704464-25-fps) (464p), [Bleach and Kono Oto Tomare!](#heavily-compressed-sources-bleach-and-kono-oto-tomare) (396p and 720p). **A full 1080p episode has not been tested**; its time is an estimate.
 - Known flaw: Video2X 6.4.0 doesn't write the last few frames of a video (2 frames, 0.08 s, in all three short clips and in the full Bleach and Kono episodes; none in the 528-frame clip and the full Naruto episode); frames left in the decoder are not flushed. No loss was seen mid-video.
@@ -107,6 +108,21 @@ Video2X 6.4.0, same model and scale. It processes frames in memory without writi
 ```
 video2x.exe -i episode.mp4 -o episode_4k.mp4 -p realesrgan -s 2 --realesrgan-model realesr-animevideov3 -c libx264 -e crf=16 -e preset=medium
 ```
+
+## OpScale test (Windows, RX 9070 XT)
+
+[OpScale](https://github.com/OpenScalerLabs/OpScale) is a program by the same person who reported the 17 fps above; it runs ONNX models through DirectML. We used the same `realesr-animevideov3` x2 weights, converted to ONNX from Video2X's file. 1080p → 4K, one run each:
+
+| Test | fps |
+|---|---|
+| OpScale, 512-pixel tiles (120 frames, start to finish) | 0.8 |
+| OpScale, 1120-pixel tiles (40 frames, upscaling stage only) | 1.1 |
+| Same model through DirectML, without OpScale (model only) | 7.7 |
+| For comparison: Video2X (model only) | 7.0 and 7.2 |
+
+- The slowness doesn't come from the model or DirectML: OpScale processes frames one at a time and writes every 4K frame to disk as a PNG.
+- The picture is very close to Video2X (SSIM 0.997, on 60 downscaled frames). The output has one extra frame (120 → 121) and no colour tag.
+- Security: we read all of the code; it makes no network connections and only launches FFmpeg. The repository contains no ready-made program or model.
 
 ## File size
 
