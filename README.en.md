@@ -47,6 +47,7 @@ Other sources with the DirectML tool:
 | 1080p, vivid colours on | 3840×2160 (x2) | 35.1 | 3 min |
 | 720p, full episode (Bleach 202) | 3840×2160 (x3) | **26.6** | 24 min 15 s, done in **21.9 minutes** |
 | 480p, full episode (Bleach 48) | 2560×1920 (x4) | **45.5** | 23 min 13 s, done in **12.2 minutes** |
+| 1080p → **8K** (experiment, see below) | 7680×4320 (x4) | 19.8 | 1 min |
 | 720p | 3840×2160 (x3) | 32.7 | 12 s |
 | 396p | 2816×1584 (x4) | 57.6 | 12 s |
 
@@ -173,6 +174,8 @@ Video2X 6.4.0, same model and scale. It processes frames in memory without writi
 ```
 video2x.exe -i episode.mp4 -o episode_4k.mp4 -p realesrgan -s 2 --realesrgan-model realesr-animevideov3 -c libx264 -e crf=16 -e preset=medium
 ```
+
+**8K experiment:** one minute of a 1080p episode (1439 frames) became 7680×4320 in 1.2 minutes, with repeat skipping on; 41% of the frames were upscaled. 16 GB of video memory was enough. The published tool limits output to 4K; this run used a temporary copy with the limit removed and the graphics card's HEVC encoder (`hevc_amf`, QP 18/20) instead of x264, so its speed and size (94 MB) can't be compared directly with the other rows. A full episode was not tested.
 
 ## File size
 

@@ -45,6 +45,7 @@ Diğer kaynaklar, DirectML aracıyla:
 | 1080p, canlı renk açık | 3840×2160 (x2) | 35,1 | 3 dk |
 | 720p, tam bölüm (Bleach 202) | 3840×2160 (x3) | **26,6** | 24 dk 15 sn, **21,9 dakikada** bitti |
 | 480p, tam bölüm (Bleach 48) | 2560×1920 (x4) | **45,5** | 23 dk 13 sn, **12,2 dakikada** bitti |
+| 1080p → **8K** (deneme, aşağıda) | 7680×4320 (x4) | 19,8 | 1 dk |
 | 720p | 3840×2160 (x3) | 32,7 | 12 sn |
 | 396p | 2816×1584 (x4) | 57,6 | 12 sn |
 
@@ -171,6 +172,8 @@ Video2X 6.4.0, aynı model ve ölçek. Kareleri diske PNG yazmadan bellekte işl
 ```
 video2x.exe -i bolum.mp4 -o bolum_4k.mp4 -p realesrgan -s 2 --realesrgan-model realesr-animevideov3 -c libx264 -e crf=16 -e preset=medium
 ```
+
+**8K denemesi:** 1080p bölümün 1 dakikası (1439 kare) 1,2 dakikada 7680×4320 oldu; tekrar atlama açıktı, karelerin %41'i büyütüldü. 16 GB ekran belleği yetti. Yayındaki araç çıktıyı 4K ile sınırlar; bu deneme sınırı kaldırılmış geçici bir kopyayla ve x264 yerine ekran kartının HEVC kodlayıcısıyla (`hevc_amf`, QP 18/20) yapıldı, bu yüzden hızı ve boyutu (94 MB) diğer satırlarla doğrudan karşılaştırılamaz. Tam bölüm denenmedi.
 
 ## Dosya boyutu
 
