@@ -109,21 +109,6 @@ Video2X 6.4.0, same model and scale. It processes frames in memory without writi
 video2x.exe -i episode.mp4 -o episode_4k.mp4 -p realesrgan -s 2 --realesrgan-model realesr-animevideov3 -c libx264 -e crf=16 -e preset=medium
 ```
 
-## OpScale test (Windows, RX 9070 XT)
-
-[OpScale](https://github.com/OpenScalerLabs/OpScale) is a program by the same person who reported the 17 fps above; it runs ONNX models through DirectML. We used the same `realesr-animevideov3` x2 weights, converted to ONNX from Video2X's file. 1080p → 4K, one run each:
-
-| Test | fps |
-|---|---|
-| OpScale, 512-pixel tiles (120 frames, start to finish) | 0.8 |
-| OpScale, 1120-pixel tiles (40 frames, upscaling stage only) | 1.1 |
-| Same model through DirectML, without OpScale (model only) | 7.7 |
-| For comparison: Video2X (model only) | 7.0 and 7.2 |
-
-- The slowness doesn't come from the model or DirectML: OpScale processes frames one at a time and writes every 4K frame to disk as a PNG.
-- The picture is very close to Video2X (SSIM 0.997, on 60 downscaled frames). The output has one extra frame (120 → 121) and no colour tag.
-- Security: we read all of the code; it makes no network connections and only launches FFmpeg. The repository contains no ready-made program or model.
-
 ## File size
 
 Full episodes, audio included. Outputs are x264 medium CRF 16 (except Anizium). MB = 1,000,000 bytes.
