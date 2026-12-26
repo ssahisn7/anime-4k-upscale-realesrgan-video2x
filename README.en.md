@@ -5,7 +5,7 @@
 A record of upscaling 396p, 464p, 720p and 1080p anime episodes up to 4K on a home PC. It contains real measurements, before/after frames, the bugs we ran into and ready-made Windows scripts.
 
 **What's here?**
-- **How long does it take?** A 24-minute 1080p episode: ~3 hours with the old script, ~1 hour 25 minutes with Video2X (estimated from short-clip speed).
+- **How long does it take?** A 24-minute 1080p episode: ~3 hours with the old script, ~1 hour 25 minutes with Video2X (estimate), **16.6 minutes** with [our DirectML tool](#faster-directml-and-skipping-repeated-frames) (measured on a full episode).
 - **Which scale?** [x2, x3 and x4 compared](#low-resolution-source-naruto-704464-25-fps) on low-resolution sources.
 - **Windows or Linux?** [Measured on the same PC](#is-linux-faster): Windows is ~15% ahead.
 - **Is a cloud GPU worth it?** [Google Colab A100, L4 and T4 results](#google-colab-test) and [every model on the A100](#all-models-a100).
@@ -101,13 +101,34 @@ Video2X 6.4.0, same model and scale. It processes frames in memory without writi
 
 - [The ~17 fps one user reported with the same card](https://github.com/k4yt3x/video2x/issues/1508) was not reached at x2 with a 1080p source, even with video encoding turned off (7.0-7.2); it is close to the speed with a 720p source. The report doesn't state the resolution.
 - The same clip took 68 s with the corrected script and 35 s with Video2X; the pictures are indistinguishable by eye (SSIM 0.995, PSNR 46.8 dB).
-- In the clip, frame order matches the source, colours are correct (BT.709) and audio was copied. Three full episodes were processed with Video2X: [Naruto](#low-resolution-source-naruto-704464-25-fps) (464p), [Bleach and Kono Oto Tomare!](#heavily-compressed-sources-bleach-and-kono-oto-tomare) (396p and 720p). **A full 1080p episode has not been tested**; its time is an estimate.
+- In the clip, frame order matches the source, colours are correct (BT.709) and audio was copied. Three full episodes were processed with Video2X: [Naruto](#low-resolution-source-naruto-704464-25-fps) (464p), [Bleach and Kono Oto Tomare!](#heavily-compressed-sources-bleach-and-kono-oto-tomare) (396p and 720p). A full 1080p episode has not been tested with Video2X; its time is an estimate.
 - Known flaw: Video2X 6.4.0 doesn't write the last few frames of a video (2 frames, 0.08 s, in all three short clips and in the full Bleach and Kono episodes; none in the 528-frame clip and the full Naruto episode); frames left in the decoder are not flushed. No loss was seen mid-video.
 - Security: no network, process-launching or file-deletion calls were found in the source code; Defender reports it clean. The Windows file is unsigned and the developer doesn't publish a checksum. SHA-256 of the ZIP we tested: `0337B6DCAE2BAD2FD13E43FBDB73EF728D2F6289F37CC3617E87AC3A1A5CF793`
 
 ```
 video2x.exe -i episode.mp4 -o episode_4k.mp4 -p realesrgan -s 2 --realesrgan-model realesr-animevideov3 -c libx264 -e crf=16 -e preset=medium
 ```
+
+## Faster: DirectML and skipping repeated frames
+
+Same model (`realesr-animevideov3`), same encoding (x264 medium CRF 16), RX 9070 XT, 1080p → 4K. Three methods on the same 5-minute section (7193 frames), including encoding:
+
+| Method | Time | fps |
+|---|---|---|
+| Video2X | 17 min 40 s | 6.8 |
+| Skipping repeats + 2 Video2X at once (`video2x_hizli.ps1`) | 7 min 24 s | 16.2 |
+| **DirectML + skipping repeats** (`directml_buyut.bat`) | **3 min 20 s** | **36.0** |
+
+**Full episode, DirectML:** a 23 min 53 s 1080p episode finished in **16.6 minutes** (34.5 fps). All 34357 frames are there and the audio is identical to the source.
+
+- **What is DirectML?** Not a separate upscaler: it is Microsoft's library for running AI models on the GPU in Windows. The model stays the same, only the engine running it changes. We process whole frames instead of tiles, in half precision (FP16); the model alone runs at ~24.5 fps (7.0-7.2 in Video2X).
+- **Skipping repeats:** in anime the same drawing often stays on screen for several frames. A frame identical to the previous one isn't upscaled again; the upscaled copy is reused, so frame count and duration don't change. In this episode 47% of the frames were upscaled. The gain depends on the scene.
+- **Without skipping:** 21.1 fps on a 12-second clip, 27.4 with skipping (start-up time lowers the speed on short clips). The largest local difference between the two outputs is 1.6 out of 255.
+- **Picture:** every frame of the 5 minutes was compared with the Video2X output; the largest local difference is 4.9, with no shifted or black frames. We couldn't tell them apart by eye. The DirectML output is ~1.3 levels brighter than the source and its colour tone is slightly closer to the source.
+- **Other scales:** 720p x3 and 396p x4 were tested on 12-second clips (32.7 and 57.6 fps).
+- **Limits:** tested only on Windows with an RX 9070 XT. DirectML should also work on NVIDIA and Intel cards, but we haven't tried. HDR and variable-frame-rate videos are not supported.
+
+[How to use it](#fastest-directml).
 
 ## File size
 
@@ -297,7 +318,33 @@ The Anizium version is clearly sharper despite its lower resolution. The most li
 - **FFmpeg:** [ffmpeg.org](https://ffmpeg.org/download.html), `ffmpeg.exe` and `ffprobe.exe`
 - **Real-ESRGAN (only for the old method):** [xinntao/Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN)
 
-### Recommended: Video2X
+### Fastest: DirectML
+
+Put the contents of [betikler/directml](betikler/directml) in a folder and add FFmpeg:
+
+```
+directml_kur.bat
+directml_kur.ps1
+directml_buyut.bat
+directml_buyut.py
+modeller\
+tools\ffmpeg\bin\ffmpeg.exe
+tools\ffmpeg\bin\ffprobe.exe
+```
+
+1. Run `directml_kur.bat` once ("kur" = install). It downloads Python, ONNX Runtime DirectML and NumPy from python.org and PyPI, verifies their SHA-256 hashes and unpacks them into this folder only (`tools\python`); nothing is installed system-wide.
+2. Drag a video (or several) onto `directml_buyut.bat`.
+
+- **First question, scale (*Olcek*):** Enter = automatic (x4 up to 600 lines, x3 up to 800, x2 above that).
+- **Second question, skip repeated frames?** Enter or E = yes (faster), H = no, upscale every frame.
+- Without questions: `directml_buyut.bat -Olcek 0 -Atla e episode.mkv` (`-Atla h` = don't skip)
+- Audio is copied. For `.mkv` sources, subtitles and attachments are copied too; it warns about subtitles that can't go into `.mp4`.
+- Output is `output\<name>_directml_x2.mp4`; existing outputs are not overwritten. If the frame count or timing doesn't match the source, it doesn't print `[TAMAM]` ("done") and deletes the partial file.
+- The files in `modeller\` were generated from Real-ESRGAN's official weights with `model_yap.py`.
+
+If you'd rather not use DirectML, `betikler/video2x_hizli.ps1` works with the Video2X folder layout: `powershell -ExecutionPolicy Bypass -File video2x_hizli.ps1 -Girdi episode.mkv -Cikti episode_4k.mkv` (`-Girdi` = input, `-Cikti` = output)
+
+### Video2X
 
 Set up a folder like this, with the scripts from [betikler](betikler), then drag a video (or several) onto `video2x_buyut.bat`:
 
@@ -328,6 +375,6 @@ Put `betikler/video_buyut.bat` in the Real-ESRGAN folder (next to `realesrgan-nc
 
 ## License
 
-The scripts and text are shared under the [MIT license](LICENSE): you may use, modify and distribute them. The anime frames are not covered by this license. Video2X, Real-ESRGAN and FFmpeg are not included in the repository and are subject to their own licenses.
+The scripts and text are shared under the [MIT license](LICENSE): you may use, modify and distribute them. The anime frames are not covered by this license. Video2X, the Real-ESRGAN program and FFmpeg are not included in the repository and are subject to their own licenses. The models in `betikler/directml/modeller` are converted from the Real-ESRGAN weights and are under the [BSD-3-Clause license](betikler/directml/modeller/LISANS-Real-ESRGAN.txt).
 
 The frames are from the anime "Super no Ura de Yani Suu Futari", "Naruto Shippuuden: Sunny Side Battle", "Bleach" and "Kono Oto Tomare!" and are for technical comparison only; the rights belong to their owners. There are no videos in this repository.

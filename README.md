@@ -5,7 +5,7 @@
 396p, 464p, 720p ve 1080p anime bölümlerini ev bilgisayarında 4K'ya kadar büyütme denemelerinin kaydı. Gerçek ölçümler, öncesi/sonrası kareler, karşılaşılan hatalar ve hazır Windows betikleri burada.
 
 **Ne bulabilirsin?**
-- **Ne kadar sürer?** 24 dakikalık 1080p bölüm: eski betikle ~3 saat, Video2X ile ~1 saat 25 dakika (kısa klip hızından hesap).
+- **Ne kadar sürer?** 24 dakikalık 1080p bölüm: eski betikle ~3 saat, Video2X ile ~1 saat 25 dakika (hesap), [DirectML aracımızla](#daha-hızlısı-directml-ve-tekrar-eden-kareleri-atlamak) **16,6 dakika** (tam bölümde ölçüldü).
 - **Hangi ölçek?** Düşük çözünürlüklü kaynaklarda [x2, x3 ve x4 karşılaştırması](#düşük-çözünürlüklü-kaynak-naruto-704464-25-karesn).
 - **Windows mu Linux mu?** [Aynı bilgisayarda ölçüm](#linux-daha-hızlı-mı): Windows ~%15 önde.
 - **Bulut kartı değer mi?** [Google Colab A100, L4 ve T4 sonuçları](#google-colab-denemesi) ve [A100'de bütün modeller](#bütün-modeller-a100).
@@ -99,13 +99,34 @@ Video2X 6.4.0, aynı model ve ölçek. Kareleri diske PNG yazmadan bellekte işl
 
 - [Bir kullanıcının aynı kartla bildirdiği ~17 kare/sn](https://github.com/k4yt3x/video2x/issues/1508) 1080p kaynakta x2 ile çıkmadı, video kaydı kapalıyken bile (7,0-7,2); 720p kaynaktaki hıza yakın. Bildirimde çözünürlük yazmıyor.
 - Aynı klip düzeltilmiş betikle 68 sn, Video2X ile 35 sn sürdü; görüntü gözle ayırt edilemiyor (SSIM 0,995, PSNR 46,8 dB).
-- Klipte kare sırası kaynakla aynı, renk doğru (BT.709), ses kopyalandı. Üç tam bölüm Video2X ile işlendi: [Naruto](#düşük-çözünürlüklü-kaynak-naruto-704464-25-karesn) (464p), [Bleach ve Kono Oto Tomare!](#çok-sıkıştırılmış-kaynaklar-bleach-ve-kono-oto-tomare) (396p ve 720p). **1080p tam bölüm denenmedi**, süresi hesaptır.
+- Klipte kare sırası kaynakla aynı, renk doğru (BT.709), ses kopyalandı. Üç tam bölüm Video2X ile işlendi: [Naruto](#düşük-çözünürlüklü-kaynak-naruto-704464-25-karesn) (464p), [Bleach ve Kono Oto Tomare!](#çok-sıkıştırılmış-kaynaklar-bleach-ve-kono-oto-tomare) (396p ve 720p). 1080p tam bölüm Video2X ile denenmedi, süresi hesaptır.
 - Bilinen kusur: Video2X 6.4.0 videonun en sonundaki birkaç kareyi yazmıyor (kısa kliplerin üçünde ve Bleach ile Kono tam bölümlerinde 2 kare, 0,08 sn; 528 karelik klipte ve Naruto tam bölümünde hiç); çözücüde kalan kareler boşaltılmıyor. Ortada kayıp görülmedi.
 - Güvenlik: kaynak kodda ağ, süreç başlatma ya da dosya silme çağrısı bulunmadı; Defender temiz. Windows dosyası imzasız ve geliştirici özet yayımlamıyor. Denenen ZIP'in SHA-256'sı: `0337B6DCAE2BAD2FD13E43FBDB73EF728D2F6289F37CC3617E87AC3A1A5CF793`
 
 ```
 video2x.exe -i bolum.mp4 -o bolum_4k.mp4 -p realesrgan -s 2 --realesrgan-model realesr-animevideov3 -c libx264 -e crf=16 -e preset=medium
 ```
+
+## Daha hızlısı: DirectML ve tekrar eden kareleri atlamak
+
+Aynı model (`realesr-animevideov3`), aynı kayıt ayarı (x264 medium CRF 16), RX 9070 XT, 1080p → 4K. Üç yöntem aynı 5 dakikalık bölümde (7193 kare), video kaydı dahil:
+
+| Yöntem | Süre | kare/sn |
+|---|---|---|
+| Video2X | 17 dk 40 sn | 6,8 |
+| Tekrar atlama + aynı anda 2 Video2X (`video2x_hizli.ps1`) | 7 dk 24 sn | 16,2 |
+| **DirectML + tekrar atlama** (`directml_buyut.bat`) | **3 dk 20 sn** | **36,0** |
+
+**Tam bölüm, DirectML:** 23 dk 53 sn'lik 1080p bölüm **16,6 dakikada** bitti (34,5 kare/sn). 34357 karenin hepsi yerinde, ses kaynakla birebir aynı.
+
+- **DirectML nedir?** Ayrı bir büyütme programı değil; Windows'ta yapay zekâ modellerini ekran kartında çalıştıran Microsoft kütüphanesi. Model aynı kalıyor, onu çalıştıran motor değişiyor. Kareyi parçalara bölmeden ve yarım hassasiyetle (FP16) işliyoruz; yalnız model hızı ~24,5 kare/sn (Video2X'te 7,0-7,2).
+- **Tekrar atlama:** Animede aynı çizim birkaç kare ekranda kalır. Öncekiyle aynı olan kare yeniden büyütülmez, büyütülmüş hali kopyalanır; kare sayısı ve süre değişmez. Bu bölümde karelerin %47'si büyütüldü. Kazanç sahneye göre değişir.
+- **Atlamadan:** 12 saniyelik klipte 21,1 kare/sn, atlayarak 27,4 (kısa klipte açılış süresi hızı düşürüyor). İki çıktı arasındaki en büyük yerel fark 255 üzerinden 1,6.
+- **Görüntü:** 5 dakikanın bütün kareleri Video2X çıktısıyla karşılaştırıldı; en büyük yerel fark 4,9, kayan ya da siyah kare yok. Gözle ayırt edemedik. DirectML çıktısı kaynaktan ~1,3 seviye daha parlak, renk tonu kaynağa biraz daha yakın.
+- **Diğer ölçekler:** 720p x3 ve 396p x4, 12 saniyelik kliplerde denendi (32,7 ve 57,6 kare/sn).
+- **Sınırlar:** Yalnız Windows ve yalnız RX 9070 XT ile denendi. DirectML'in NVIDIA ve Intel kartlarda da çalışması beklenir, denenmedi. HDR ve değişken kare hızlı videolar desteklenmez.
+
+[Kullanımı aşağıda](#en-hızlısı-directml).
 
 ## Dosya boyutu
 
@@ -295,7 +316,33 @@ Anizium sürümü daha düşük çözünürlüğe rağmen belirgin biçimde daha
 - **FFmpeg:** [ffmpeg.org](https://ffmpeg.org/download.html), `ffmpeg.exe` ve `ffprobe.exe`
 - **Real-ESRGAN (yalnız eski yol için):** [xinntao/Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN)
 
-### Önerilen: Video2X
+### En hızlısı: DirectML
+
+[betikler/directml](betikler/directml) klasörünün içeriğini bir yere koy, FFmpeg'i ekle:
+
+```
+directml_kur.bat
+directml_kur.ps1
+directml_buyut.bat
+directml_buyut.py
+modeller\
+tools\ffmpeg\bin\ffmpeg.exe
+tools\ffmpeg\bin\ffprobe.exe
+```
+
+1. Bir kez `directml_kur.bat` çalıştır. Python, ONNX Runtime DirectML ve NumPy'yi python.org ile PyPI'den indirir, SHA-256 özetlerini doğrular ve yalnız bu klasöre (`tools\python`) açar; sisteme bir şey kurmaz.
+2. Videoyu (ya da birkaçını) `directml_buyut.bat` üzerine sürükle.
+
+- **Ölçek sorulur:** Enter = otomatik (600 satıra kadar x4, 800'e kadar x3, üstü x2).
+- **Tekrar eden kareler atlansın mı?** Enter ya da E = atla (daha hızlı), H = her kareyi büyüt.
+- Sorusuz: `directml_buyut.bat -Olcek 0 -Atla e bolum.mkv`
+- Ses kopyalanır. `.mkv` kaynakta altyazı ve ekler de kopyalanır; `.mp4`'e konamayan altyazı için uyarır.
+- Çıktı `output\<ad>_directml_x2.mp4`; var olanın üzerine yazmaz. Kare sayısı ya da zamanı kaynakla tutmazsa `[TAMAM]` yazmaz ve yarım dosyayı siler.
+- `modeller\` içindeki dosyalar Real-ESRGAN'ın resmî ağırlıklarından `model_yap.py` ile üretildi.
+
+DirectML kullanmak istemeyenler için `betikler/video2x_hizli.ps1`, Video2X klasör düzeniyle çalışır: `powershell -ExecutionPolicy Bypass -File video2x_hizli.ps1 -Girdi bolum.mkv -Cikti bolum_4k.mkv`
+
+### Video2X
 
 Bir klasörü şöyle hazırla, sonra videoyu (ya da birkaçını) `video2x_buyut.bat` üzerine sürükle:
 
@@ -326,6 +373,6 @@ video2x.exe -i bolum.mkv -o bolum_x4.mkv -p realesrgan -s 4 --realesrgan-model r
 
 ## Lisans
 
-Betikler ve yazılar [MIT lisansı](LICENSE) ile paylaşılır: kullanabilir, değiştirebilir ve dağıtabilirsin. Anime kareleri bu lisansa dahil değildir. Video2X, Real-ESRGAN ve FFmpeg depoda yer almaz, kendi lisanslarına tabidir.
+Betikler ve yazılar [MIT lisansı](LICENSE) ile paylaşılır: kullanabilir, değiştirebilir ve dağıtabilirsin. Anime kareleri bu lisansa dahil değildir. Video2X, Real-ESRGAN programı ve FFmpeg depoda yer almaz, kendi lisanslarına tabidir. `betikler/directml/modeller` içindeki modeller Real-ESRGAN ağırlıklarından dönüştürülmüştür ve [BSD-3-Clause lisansına](betikler/directml/modeller/LISANS-Real-ESRGAN.txt) tabidir.
 
 Kareler "Super no Ura de Yani Suu Futari", "Naruto Shippuuden: Sunny Side Battle", "Bleach" ve "Kono Oto Tomare!" animelerinden, yalnız teknik karşılaştırma içindir; hakları sahiplerine aittir. Bu depoda video yoktur.
