@@ -72,21 +72,25 @@ DirectML ayrı bir büyütme programı değil, Windows'ta yapay zekâ modellerin
 
 Yalnız Windows ve yalnız RX 9070 XT ile denendi. DirectML'in NVIDIA ve Intel kartlarda da çalışması beklenir, denenmedi. HDR ve değişken kare hızlı videolar desteklenmez.
 
-## Öncesi ve sonrası
+## Öncesi ve sonrası (DirectML aracı)
+
+Bu bölümdeki bütün 4K kareler yukarıdaki DirectML aracıyla üretildi.
 
 ![Yüz detayı](kareler/karsilastirma/detay-yuz.jpg)
 ![Yazı detayı](kareler/karsilastirma/detay-yazi.jpg)
 
-Dört sürüm yan yana (kaynak, eski betik, yeni betik, Anizium 4K):
+Dört sürüm yan yana: kaynak, DirectML, DirectML canlı renk (%20) ve Anizium 4K:
 
 ![Önlük](kareler/karsilastirma/onluk.jpg)
 ![Market](kareler/karsilastirma/market.jpg)
 ![Teras](kareler/karsilastirma/teras.jpg)
 ![Kapı](kareler/karsilastirma/kapi.jpg)
 
-Tam boy kareler: [önce (1080p)](kareler/once) · [sonra (4K)](kareler/sonra). "Yeni betik" kareleri, düzeltilmiş ayarlarla tek tek üretildi; tam bölüm yeni betikle henüz işlenmedi.
+Tam boy kareler: [önce (1080p)](kareler/once) · [sonra (4K)](kareler/sonra).
 
-## Bulunan hatalar
+## Eski betikte bulunan hatalar
+
+Bu bölüm DirectML aracıyla ilgili değildir; ilk denemelerde kullanılan `video_buyut.bat` içindir (kareleri PNG olarak diske yazar).
 
 | Belirti | Neden | Çözüm |
 |---|---|---|
@@ -95,11 +99,13 @@ Tam boy kareler: [önce (1080p)](kareler/once) · [sonra (4K)](kareler/sonra). "
 | İlk denemede video 17:01'de bitti | 53. parça bozuktu (`moov atom not found`), betik fark etmeden `[TAMAM]` yazdı | Her parça ve son dosya kare sayısıyla doğrulanıyor |
 | 17:01'de 23 kare eksik | İş, tekrarlı kareler de sayılarak ileriden sürdürüldü | Tekrarlı kare kalmadı; yarıda kalan iş baştan yapılmalı |
 
-Düzeltilmiş betik 1000 karelik klipte denendi: 1000/1000 kare, sıra doğru, renk kaynakla uyumlu.
+Düzeltilmiş betik 1000 karelik klipte denendi: 1000/1000 kare, sıra doğru, renk kaynakla uyumlu. Aşağıda "Yeni betik", bu eski yolun düzeltilmiş halidir:
+
+![Eski betiğin renk hatası ve düzeltilmiş hali](kareler/karsilastirma/eski-yeni-betik.jpg)
 
 **Anizium 4K:** Renkleri 1080p kaynağa göre %15-18 daha doygun, ton kayması yok (8 kare ölçümü). Hizalı 12 karelik ikinci ölçümde fark tam 1,20 kat çıktı ve bütün renklerde aynı. Kaynak bir fansub sürümü olduğu için resmi yayınla karşılaştırılmadan kesin sayılmaz.
 
-## Süre
+## Eski betiğin süresi
 
 24 dakikalık bölüm (34.357 kare), eski betikle ölçülen: 20 sn'lik parça başına ~152 sn, **toplam ~3 saat**.
 
@@ -171,12 +177,23 @@ Tam bölümler, ses dahil. Çıktılar x264 medium CRF 16 (Anizium hariç). MB =
 | Bölüm | Süre | Kaynak | Çıktı | Artış | Çıktı, dakika başına |
 |---|---|---|---|---|---|
 | Super no Ura de Yani Suu Futari 1 | 23 dk 53 sn | 1080p H.264, 347 MB | x2, 3840×2160, 2.063 MB | ~6 kat | 86 MB |
+| **Aynı bölüm, DirectML aracı** | 23 dk 53 sn | 1080p H.264, 347 MB | x2, 3840×2160, **1.916 MB** | ~5,5 kat | **80 MB** |
 | Naruto: Sunny Side Battle | 11 dk 27 sn | 704×464 H.264, 80 MB | x4, 2816×1856, 799 MB | ~10 kat | 70 MB |
 | Bleach 208 | 24 dk 22 sn | 704×396 HEVC, 54 MB | x4, 2816×1584, 1.587 MB | ~30 kat | 65 MB |
 | Kono Oto Tomare! 1 | 23 dk 55 sn | 1280×720 HEVC, 77 MB | x3, 3840×2160, 2.259 MB | ~29 kat | 94 MB |
 | Karşılaştırma: Anizium 4K (Super no Ura 1) | 23 dk 40 sn | | 3840×2160 H.264, 1.755 MB | | 74 MB |
 
-Super no Ura çıktısı eski betikle üretildi (23 kare eksik, bazı kareler tekrarlı); boyuta etkisi küçüktür.
+İlk satır eski betikle üretildi (23 kare eksik, bazı kareler tekrarlı; boyuta etkisi küçüktür). Naruto, Bleach ve Kono çıktıları Video2X ile yapıldı.
+
+**DirectML dosyayı büyütmüyor, biraz küçültüyor.** Aynı 5 dakika (7193 kare), aynı kayıt ayarı, yalnız görüntü:
+
+| Yöntem | Boyut | Dakika başına | Video2X'e göre |
+|---|---|---|---|
+| Video2X | 420 MB | 84 MB | |
+| Tekrar atlama + 2 Video2X | 431 MB | 86 MB | +%3 |
+| **DirectML aracı** | **385 MB** | **77 MB** | **-%8** |
+
+Canlı renk seçeneği dosyayı ~%4 büyütüyor (3 dakikalık klipte 222 MB yerine 231 MB).
 
 Ölçeğin boyuta etkisi (sessiz kısa kliplerden, dakika başına). Satırlar kendi içinde karşılaştırılmalı, Naruto klipleri CRF 14 ile yazıldı:
 

@@ -17,7 +17,7 @@ A drag-and-drop Windows tool that turns a 1080p anime episode into 4K on a home 
 **Software:** Video2X 6.4.0 and `realesrgan-ncnn-vulkan` 20220424 (Vulkan), FFmpeg ([download links](#usage))
 **Model:** `realesr-animevideov3`, output x264 medium CRF 16
 
-> Labels inside the comparison images, and the scripts' on-screen messages, are in Turkish. Common words: *kaynak* = source, *eski betik* = old script, *yeni betik* = new script, *bizim* = ours.
+> Labels inside the comparison images, and the scripts' on-screen messages, are in Turkish. Common words: *kaynak* = source, *eski betik* = old script, *yeni betik* = the old script after our fixes (not DirectML), *bizim* = ours.
 
 ## DirectML tool: a 24-minute episode in 16.6 minutes
 
@@ -74,21 +74,25 @@ DirectML is not a separate upscaler: it is Microsoft's library for running AI mo
 
 Tested only on Windows with an RX 9070 XT. DirectML should also work on NVIDIA and Intel cards, but we haven't tried. HDR and variable-frame-rate videos are not supported.
 
-## Before and after
+## Before and after (DirectML tool)
+
+Every 4K frame in this section was made with the DirectML tool above.
 
 ![Face detail](kareler/karsilastirma/detay-yuz.jpg)
 ![Text detail](kareler/karsilastirma/detay-yazi.jpg)
 
-Four versions side by side (source, old script, new script, Anizium 4K; Anizium is a Turkish anime streaming site):
+Four versions side by side: source, DirectML, DirectML with vivid colours (20%) and Anizium 4K (Anizium is a Turkish anime streaming site):
 
 ![Apron](kareler/karsilastirma/onluk.jpg)
 ![Market](kareler/karsilastirma/market.jpg)
 ![Terrace](kareler/karsilastirma/teras.jpg)
 ![Door](kareler/karsilastirma/kapi.jpg)
 
-Full-size frames: [before (1080p)](kareler/once) · [after (4K)](kareler/sonra). The "new script" frames were produced one by one with the corrected settings; a full episode has not been processed with the new script yet.
+Full-size frames: [before (1080p)](kareler/once) · [after (4K)](kareler/sonra).
 
-## Bugs found
+## Bugs found in the old script
+
+This section is not about the DirectML tool; it covers `video_buyut.bat`, the script used in our first tests (it writes frames to disk as PNG).
 
 | Symptom | Cause | Fix |
 |---|---|---|
@@ -97,11 +101,13 @@ Full-size frames: [before (1080p)](kareler/once) · [after (4K)](kareler/sonra).
 | On the first attempt the video ended at 17:01 | Chunk 53 was corrupt (`moov atom not found`), and the script printed `[TAMAM]` ("done") without noticing | Every chunk and the final file are verified by frame count |
 | 23 frames missing at 17:01 | The job was resumed too far ahead because duplicate frames were counted | No duplicate frames remain; an interrupted job must be restarted from the beginning |
 
-The corrected script was tested on a 1000-frame clip: 1000/1000 frames, correct order, colours match the source.
+The corrected script was tested on a 1000-frame clip: 1000/1000 frames, correct order, colours match the source. Below, "Yeni betik" is the fixed version of this old method:
+
+![Colour bug in the old script and the fixed version](kareler/karsilastirma/eski-yeni-betik.jpg)
 
 **Anizium 4K:** Colours are 15-18% more saturated than the 1080p source, with no hue shift (measured on 8 frames). A second measurement on 12 aligned frames gave exactly 1.20x, the same for every colour. The source is a fansub release, so this can't be considered certain without comparing against the official broadcast.
 
-## Processing time
+## Processing time of the old script
 
 A 24-minute episode (34,357 frames), measured with the old script: ~152 s per 20 s chunk, **~3 hours in total**.
 
@@ -173,12 +179,23 @@ Full episodes, audio included. Outputs are x264 medium CRF 16 (except Anizium). 
 | Episode | Duration | Source | Output | Increase | Output per minute |
 |---|---|---|---|---|---|
 | Super no Ura de Yani Suu Futari 1 | 23 min 53 s | 1080p H.264, 347 MB | x2, 3840×2160, 2,063 MB | ~6x | 86 MB |
+| **Same episode, DirectML tool** | 23 min 53 s | 1080p H.264, 347 MB | x2, 3840×2160, **1,916 MB** | ~5.5x | **80 MB** |
 | Naruto: Sunny Side Battle | 11 min 27 s | 704×464 H.264, 80 MB | x4, 2816×1856, 799 MB | ~10x | 70 MB |
 | Bleach 208 | 24 min 22 s | 704×396 HEVC, 54 MB | x4, 2816×1584, 1,587 MB | ~30x | 65 MB |
 | Kono Oto Tomare! 1 | 23 min 55 s | 1280×720 HEVC, 77 MB | x3, 3840×2160, 2,259 MB | ~29x | 94 MB |
 | For comparison: Anizium 4K (Super no Ura 1) | 23 min 40 s | | 3840×2160 H.264, 1,755 MB | | 74 MB |
 
-The Super no Ura output was made with the old script (23 frames missing, some frames duplicated); the effect on size is small.
+The first row was made with the old script (23 frames missing, some duplicated; the effect on size is small). The Naruto, Bleach and Kono outputs were made with Video2X.
+
+**DirectML doesn't make files larger; they come out slightly smaller.** Same 5 minutes (7193 frames), same encoding settings, video only:
+
+| Method | Size | Per minute | Compared with Video2X |
+|---|---|---|---|
+| Video2X | 420 MB | 84 MB | |
+| Skipping repeats + 2 Video2X | 431 MB | 86 MB | +3% |
+| **DirectML tool** | **385 MB** | **77 MB** | **-8%** |
+
+The vivid colour option makes the file ~4% larger (231 MB instead of 222 MB on a 3-minute clip).
 
 Effect of scale on size (from short silent clips, per minute). Compare only within a row; the Naruto clips were encoded at CRF 14:
 
