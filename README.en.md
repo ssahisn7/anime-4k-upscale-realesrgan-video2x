@@ -1,21 +1,78 @@
-# Upscaling anime to 4K with AI: Real-ESRGAN and Video2X speed and quality tests (RX 9070 XT, Windows, Linux, Google Colab)
+# Upscaling anime to 4K with AI: a 24-minute episode in 16.6 minutes with DirectML (Real-ESRGAN, Video2X, RX 9070 XT)
 
 [Türkçe](README.md) | **English**
 
-A record of upscaling 396p, 464p, 720p and 1080p anime episodes up to 4K on a home PC. It contains real measurements, before/after frames, the bugs we ran into and ready-made Windows scripts.
+A drag-and-drop Windows tool that turns a 1080p anime episode into 4K on a home PC **in less time than the episode lasts**: **5.3x faster** than Video2X with the same model, and the picture looks the same. It comes with all our tests on 396p, 464p, 720p and 1080p sources: real measurements, before/after frames and the bugs we ran into.
+
+[![24-minute episode: old script ~3 hours, Video2X ~1 hour 25 minutes, 2x Video2X with repeat skipping ~35 minutes, our DirectML tool 16.6 minutes](kareler/hiz-en.svg)](#directml-tool-a-24-minute-episode-in-166-minutes)
 
 **What's here?**
-- **How long does it take?** A 24-minute 1080p episode: ~3 hours with the old script, ~1 hour 25 minutes with Video2X (estimate), **16.6 minutes** with [our DirectML tool](#faster-directml-and-skipping-repeated-frames) (measured on a full episode).
+- **The fastest way:** [the DirectML tool](#directml-tool-a-24-minute-episode-in-166-minutes), why it is fast and [how to set it up](#fastest-directml).
 - **Which scale?** [x2, x3 and x4 compared](#low-resolution-source-naruto-704464-25-fps) on low-resolution sources.
 - **Windows or Linux?** [Measured on the same PC](#is-linux-faster): Windows is ~15% ahead.
 - **Is a cloud GPU worth it?** [Google Colab A100, L4 and T4 results](#google-colab-test) and [every model on the A100](#all-models-a100).
-- **Ready-made script:** drag a video onto it and [get the 4K output](#usage).
+- **Other scripts:** [Video2X and the old method](#video2x).
 
 **Test system:** Radeon RX 9070 XT 16 GB · Ryzen 5 7500F (6/12) · 32 GB RAM · Windows 11 and Ubuntu 26.04 (dual boot)
 **Software:** Video2X 6.4.0 and `realesrgan-ncnn-vulkan` 20220424 (Vulkan), FFmpeg ([download links](#usage))
 **Model:** `realesr-animevideov3`, output x264 medium CRF 16
 
 > Labels inside the comparison images, and the scripts' on-screen messages, are in Turkish. Common words: *kaynak* = source, *eski betik* = old script, *yeni betik* = new script, *bizim* = ours.
+
+## DirectML tool: a 24-minute episode in 16.6 minutes
+
+On an RX 9070 XT, a 23 min 53 s 1080p episode became 4K in **16.6 minutes**: **34.5 fps**, 1.4x the video's own speed. All 34357 frames are there and the audio is identical to the source.
+
+**Try it** ([detailed usage](#fastest-directml)):
+1. Download the [betikler/directml](betikler/directml) folder and put FFmpeg in `tools\ffmpeg\bin`.
+2. Run `directml_kur.bat` once.
+3. Drag a video onto `directml_buyut.bat`.
+
+### How fast is it?
+
+Three methods on the same 5-minute section (7193 frames), with the same model (`realesr-animevideov3`) and encoding (x264 medium CRF 16), encoding included, 1080p → 4K:
+
+| Method | Time | fps | Speed |
+|---|---|---|---|
+| Video2X | 17 min 40 s | 6.8 | 1x |
+| Skipping repeats + 2 Video2X at once (`video2x_hizli.ps1`) | 7 min 24 s | 16.2 | 2.4x |
+| **DirectML tool** (`directml_buyut.bat`) | **3 min 20 s** | **36.0** | **5.3x** |
+
+Other sources with the DirectML tool:
+
+| Source | Output | fps | Length tested |
+|---|---|---|---|
+| 1080p, full episode | 3840×2160 (x2) | **34.5** | 24 min |
+| 1080p, vivid colours on | 3840×2160 (x2) | 35.1 | 3 min |
+| 1080p, repeat skipping **off** | 3840×2160 (x2) | 21.1 | 12 s |
+| 720p | 3840×2160 (x3) | 32.7 | 12 s |
+| 396p | 2816×1584 (x4) | 57.6 | 12 s |
+
+Start-up time lowers the speed on 12-second clips; the same clip ran at 27.4 fps with repeat skipping on.
+
+### Why is it so fast?
+
+DirectML is not a separate upscaler: it is Microsoft's library for running AI models on the GPU in Windows. The model stays the same, only the engine running it changes.
+
+| Step | Model only, fps |
+|---|---|
+| Video2X (ncnn/Vulkan, each frame split into 200-pixel tiles) | 7.0-7.2 |
+| DirectML, whole frames, full precision (FP32) | 8.2 |
+| + half precision (FP16) | 19.1 |
+| + colour conversion on the GPU too (YUV in/out) | **24.5** |
+
+**Skipping repeats** comes on top: in anime the same drawing often stays on screen for several frames. A frame identical to the previous one isn't upscaled again; the upscaled copy is reused, so frame count and duration don't change. In the full episode 47% of the frames were upscaled. The gain depends on the scene. The slowest link is now x264 encoding on the CPU, not the GPU.
+
+### Does quality drop?
+
+- Every frame of the 5 minutes was compared with the Video2X output: the largest local difference is 4.9 out of 255, with no shifted or black frames. We couldn't tell them apart by eye.
+- The largest local difference between outputs with skipping on and off is 1.6.
+- **Colour** stays the same as the source (within 2%). The optional **vivid colour** setting raises saturation by 20%.
+- **Brightness:** the model made light tones 3-4 levels brighter; the tool corrects this to match the source.
+
+### Limits
+
+Tested only on Windows with an RX 9070 XT. DirectML should also work on NVIDIA and Intel cards, but we haven't tried. HDR and variable-frame-rate videos are not supported.
 
 ## Before and after
 
@@ -42,7 +99,7 @@ Full-size frames: [before (1080p)](kareler/once) · [after (4K)](kareler/sonra).
 
 The corrected script was tested on a 1000-frame clip: 1000/1000 frames, correct order, colours match the source.
 
-**Anizium 4K:** Colours are 15-18% more saturated than the 1080p source, with no hue shift (measured on 8 frames). The source is a fansub release, so this can't be considered certain without comparing against the official broadcast.
+**Anizium 4K:** Colours are 15-18% more saturated than the 1080p source, with no hue shift (measured on 8 frames). A second measurement on 12 aligned frames gave exactly 1.20x, the same for every colour. The source is a fansub release, so this can't be considered certain without comparing against the official broadcast.
 
 ## Processing time
 
@@ -108,27 +165,6 @@ Video2X 6.4.0, same model and scale. It processes frames in memory without writi
 ```
 video2x.exe -i episode.mp4 -o episode_4k.mp4 -p realesrgan -s 2 --realesrgan-model realesr-animevideov3 -c libx264 -e crf=16 -e preset=medium
 ```
-
-## Faster: DirectML and skipping repeated frames
-
-Same model (`realesr-animevideov3`), same encoding (x264 medium CRF 16), RX 9070 XT, 1080p → 4K. Three methods on the same 5-minute section (7193 frames), including encoding:
-
-| Method | Time | fps |
-|---|---|---|
-| Video2X | 17 min 40 s | 6.8 |
-| Skipping repeats + 2 Video2X at once (`video2x_hizli.ps1`) | 7 min 24 s | 16.2 |
-| **DirectML + skipping repeats** (`directml_buyut.bat`) | **3 min 20 s** | **36.0** |
-
-**Full episode, DirectML:** a 23 min 53 s 1080p episode finished in **16.6 minutes** (34.5 fps). All 34357 frames are there and the audio is identical to the source.
-
-- **What is DirectML?** Not a separate upscaler: it is Microsoft's library for running AI models on the GPU in Windows. The model stays the same, only the engine running it changes. We process whole frames instead of tiles, in half precision (FP16); the model alone runs at ~24.5 fps (7.0-7.2 in Video2X).
-- **Skipping repeats:** in anime the same drawing often stays on screen for several frames. A frame identical to the previous one isn't upscaled again; the upscaled copy is reused, so frame count and duration don't change. In this episode 47% of the frames were upscaled. The gain depends on the scene.
-- **Without skipping:** 21.1 fps on a 12-second clip, 27.4 with skipping (start-up time lowers the speed on short clips). The largest local difference between the two outputs is 1.6 out of 255.
-- **Picture:** every frame of the 5 minutes was compared with the Video2X output; the largest local difference is 4.9, with no shifted or black frames. We couldn't tell them apart by eye. The DirectML output is ~1.3 levels brighter than the source and its colour tone is slightly closer to the source.
-- **Other scales:** 720p x3 and 396p x4 were tested on 12-second clips (32.7 and 57.6 fps).
-- **Limits:** tested only on Windows with an RX 9070 XT. DirectML should also work on NVIDIA and Intel cards, but we haven't tried. HDR and variable-frame-rate videos are not supported.
-
-[How to use it](#fastest-directml).
 
 ## File size
 
@@ -337,7 +373,8 @@ tools\ffmpeg\bin\ffprobe.exe
 
 - **First question, scale (*Olcek*):** Enter = automatic (x4 up to 600 lines, x3 up to 800, x2 above that).
 - **Second question, skip repeated frames?** Enter or E = yes (faster), H = no, upscale every frame.
-- Without questions: `directml_buyut.bat -Olcek 0 -Atla e episode.mkv` (`-Atla h` = don't skip)
+- **Third question, make colours 20% more vivid?** Enter or H = no, keep the source colours; E = yes. Vivid outputs get `_canli` in the file name.
+- Without questions: `directml_buyut.bat -Olcek 0 -Atla e -Canli h episode.mkv` (`e` = yes, `h` = no)
 - Audio is copied. For `.mkv` sources, subtitles and attachments are copied too; it warns about subtitles that can't go into `.mp4`.
 - Output is `output\<name>_directml_x2.mp4`; existing outputs are not overwritten. If the frame count or timing doesn't match the source, it doesn't print `[TAMAM]` ("done") and deletes the partial file.
 - The files in `modeller\` were generated from Real-ESRGAN's official weights with `model_yap.py`.

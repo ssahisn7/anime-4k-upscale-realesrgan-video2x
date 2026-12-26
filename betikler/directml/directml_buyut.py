@@ -34,7 +34,7 @@ def denetle(g, c, w, h, s):
     for i in range(8):
         a, b = h * i // 8, h * (i + 1) // 8
         if abs(float(y[a:b:4, ::4].mean()) - float(c[0, 0, a * s:b * s:4 * s, ::4 * s].mean())) > 12: raise Hata("ekran karti bozuk goruntu uretti (siyah ya da kaymis bolge); surucuyu guncelleyin")
-def isle(yol, olcek, atla):
+def isle(yol, olcek, atla, canli):
     j, v = bilgi(yol); w, h = v["width"], v["height"]; hiz = Fraction(v["r_frame_rate"])
     if w % 2 or h % 2: raise Hata("tek sayili cozunurluk desteklenmiyor")
     en_cok = 4 if h <= 600 else 3 if h <= 800 else 2
@@ -45,12 +45,12 @@ def isle(yol, olcek, atla):
     if n < 2: raise Hata("kareler sayilamadi")
     if np.abs(z - z[0] - np.arange(n) / float(hiz)).max() > .6 / float(hiz): raise Hata("kare hizi degisken; bu arac yalniz sabit kare hizini destekliyor")
     uz = Path(yol).suffix.lower(); uz = uz if uz in (".mp4", ".mkv") else ".mkv"
-    ck = KOK / "output"; ck.mkdir(exist_ok=True); son = ck / f"{Path(yol).stem}_directml_x{s}{uz}"; yarim = son.with_name(son.stem + "_yarim" + uz)
+    ck = KOK / "output"; ck.mkdir(exist_ok=True); son = ck / f"{Path(yol).stem}_directml_x{s}{'_canli' if canli else ''}{uz}"; yarim = son.with_name(son.stem + "_yarim" + uz)
     if son.exists(): print(f"  [ATLANDI] Zaten var: {son.name}"); return True
     cs = v.get("color_space", "unknown"); m = "bt601" if cs in ("smpte170m", "bt470bg") or cs not in ("bt709",) and h <= 576 else "bt709"
     if cs.startswith("bt2020"): raise Hata("HDR kaynak desteklenmiyor")
     et = cs if cs in ("smpte170m", "bt470bg", "bt709") else ("smpte170m" if m == "bt601" else "bt709"); ilk = "smpte170m" if m == "bt601" else "bt709"
-    print(f"  {w}x{h} -> {w*s}x{h*s} (x{s}), {n} kare, {float(hiz):.3f} kare/sn, renk {et}, tekrar kareler {'atlanacak' if atla else 'atlanmayacak'}", flush=True)
+    print(f"  {w}x{h} -> {w*s}x{h*s} (x{s}), {n} kare, {float(hiz):.3f} kare/sn, renk {et}, tekrar kareler {'atlanacak' if atla else 'atlanmayacak'}, renkler {'%20 canli' if canli else 'kaynaktaki gibi'}", flush=True)
     so = ort.SessionOptions(); so.enable_mem_pattern = False; so.log_severity_level = 3
     for ad, d in (("H", h), ("W", w), ("H2", h // 2), ("W2", w // 2)): so.add_free_dimension_override_by_name(ad, d)
     ot = ort.InferenceSession(str(KOK / f"modeller/animevideov3-x{s}-{m}.onnx"), so, providers=["DmlExecutionProvider"])
@@ -93,9 +93,10 @@ def isle(yol, olcek, atla):
             son_k, say = b, 1; durum["benzersiz"] += 1
         if son_k is not None: koy(gq, (son_k, say))
         koy(gq, None)
+    doy = np.array([1.2 if canli else 1.0], np.float16)
     def buyut():
         while (x := al(gq)) is not None:
-            g, say = x; y, uv = ot.run(None, {"Y": g[:N].reshape(1, 1, h, w), "UV": g[N:].reshape(1, 2, h // 2, w // 2)}); denetle(g, y, w, h, s); koy(cq, (y, uv, say))
+            g, say = x; y, uv = ot.run(None, {"Y": g[:N].reshape(1, 1, h, w), "UV": g[N:].reshape(1, 2, h // 2, w // 2), "doygunluk": doy}); denetle(g, y, w, h, s); koy(cq, (y, uv, say))
         koy(cq, None)
     def yaz():
         while (x := al(cq)) is not None:
@@ -132,21 +133,23 @@ def sor(metin, izin, varsayilan):
         if c in izin: return izin[c]
         print("  Anlasilmadi, tekrar yazin.")
 def main():
-    a = sys.argv[1:]; olcek = atla = None; dosya = []
+    a = sys.argv[1:]; olcek = atla = canli = None; dosya = []
     while a:
         x = a.pop(0)
         if x.lower() == "-olcek" and a: olcek = int(a.pop(0))
         elif x.lower() == "-atla" and a: atla = a.pop(0).lower() in ("e", "evet", "1")
+        elif x.lower() == "-canli" and a: canli = a.pop(0).lower() in ("e", "evet", "1")
         else: dosya.append(x)
     if not dosya: print("Videolari directml_buyut.bat uzerine surukleyin."); return 1
     if olcek is None: olcek = sor("Olcek (2, 3, 4 ya da Enter = otomatik): ", {"2": 2, "3": 3, "4": 4, "0": 0}, 0)
     if atla is None: atla = sor("Tekrar eden kareler atlansin mi? Atlamak daha hizlidir, cikti ayni uzunlukta kalir. (E/h, Enter = evet): ", {"e": True, "evet": True, "h": False, "hayir": False}, True)
+    if canli is None: canli = sor("Renkler %20 canlandirilsin mi? (e/H, Enter = hayir, kaynaktaki gibi kalsin): ", {"e": True, "evet": True, "h": False, "hayir": False}, False)
     try: ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)
     except AttributeError: pass
     kotu = 0
     for i, d in enumerate(dosya, 1):
         print(f"\n[{i}/{len(dosya)}] {Path(d).name}", flush=True)
-        try: isle(str(Path(d).resolve()), olcek, atla)
+        try: isle(str(Path(d).resolve()), olcek, atla, canli)
         except Hata as e: kotu += 1; print(f"  [HATA] {e}")
     return 1 if kotu else 0
 if __name__ == "__main__": sys.exit(main())

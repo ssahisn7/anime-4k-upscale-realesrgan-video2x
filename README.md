@@ -1,19 +1,76 @@
-# Anime'yi yapay zekâyla 4K'ya büyütme: Real-ESRGAN ve Video2X ile hız ve kalite testleri (RX 9070 XT, Windows, Linux, Google Colab)
+# Anime'yi yapay zekâyla 4K'ya büyütme: DirectML ile 24 dakikalık bölüm 16,6 dakikada (Real-ESRGAN, Video2X, RX 9070 XT)
 
 **Türkçe** | [English](README.en.md)
 
-396p, 464p, 720p ve 1080p anime bölümlerini ev bilgisayarında 4K'ya kadar büyütme denemelerinin kaydı. Gerçek ölçümler, öncesi/sonrası kareler, karşılaşılan hatalar ve hazır Windows betikleri burada.
+1080p anime bölümünü ev bilgisayarında, **kendi süresinden kısa sürede** 4K yapan sürükle-bırak Windows aracı: aynı modelle Video2X'ten **5,3 kat hızlı**, görüntü gözle aynı. Yanında 396p, 464p, 720p ve 1080p kaynaklarla yapılan bütün testler: gerçek ölçümler, öncesi/sonrası kareler ve karşılaşılan hatalar.
+
+[![24 dakikalık bölüm: eski betik ~3 saat, Video2X ~1 saat 25 dakika, 2 Video2X ve tekrar atlama ~35 dakika, DirectML aracımız 16,6 dakika](kareler/hiz-tr.svg)](#directml-aracı-24-dakikalık-bölüm-166-dakikada)
 
 **Ne bulabilirsin?**
-- **Ne kadar sürer?** 24 dakikalık 1080p bölüm: eski betikle ~3 saat, Video2X ile ~1 saat 25 dakika (hesap), [DirectML aracımızla](#daha-hızlısı-directml-ve-tekrar-eden-kareleri-atlamak) **16,6 dakika** (tam bölümde ölçüldü).
+- **En hızlı yol:** [DirectML aracı](#directml-aracı-24-dakikalık-bölüm-166-dakikada), neden hızlı olduğu ve [nasıl kurulacağı](#en-hızlısı-directml).
 - **Hangi ölçek?** Düşük çözünürlüklü kaynaklarda [x2, x3 ve x4 karşılaştırması](#düşük-çözünürlüklü-kaynak-naruto-704464-25-karesn).
 - **Windows mu Linux mu?** [Aynı bilgisayarda ölçüm](#linux-daha-hızlı-mı): Windows ~%15 önde.
 - **Bulut kartı değer mi?** [Google Colab A100, L4 ve T4 sonuçları](#google-colab-denemesi) ve [A100'de bütün modeller](#bütün-modeller-a100).
-- **Hazır betik:** videoyu üzerine sürükle, [4K çıktısını al](#kullanım).
+- **Diğer betikler:** [Video2X ve eski yol](#video2x).
 
 **Test sistemi:** Radeon RX 9070 XT 16 GB · Ryzen 5 7500F (6/12) · 32 GB RAM · Windows 11 ve Ubuntu 26.04 (çift açılış)
 **Programlar:** Video2X 6.4.0 ve `realesrgan-ncnn-vulkan` 20220424 (Vulkan), FFmpeg ([indirme bağlantıları](#kullanım))
 **Model:** `realesr-animevideov3`, çıktı x264 medium CRF 16
+
+## DirectML aracı: 24 dakikalık bölüm 16,6 dakikada
+
+RX 9070 XT ile 23 dk 53 sn'lik 1080p bölüm **16,6 dakikada** 4K oldu: **34,5 kare/sn**, yani videonun kendi hızının 1,4 katı. 34357 karenin hepsi yerinde, ses kaynakla birebir aynı.
+
+**Hemen dene** ([ayrıntılı kullanım](#en-hızlısı-directml)):
+1. [betikler/directml](betikler/directml) klasörünü indir, FFmpeg'i `tools\ffmpeg\bin` içine koy.
+2. Bir kez `directml_kur.bat` çalıştır.
+3. Videoyu `directml_buyut.bat` üzerine sürükle.
+
+### Ne kadar hızlı?
+
+Üç yöntem aynı 5 dakikalık bölümde (7193 kare), aynı model (`realesr-animevideov3`) ve aynı kayıt ayarıyla (x264 medium CRF 16), video kaydı dahil, 1080p → 4K:
+
+| Yöntem | Süre | kare/sn | Hız |
+|---|---|---|---|
+| Video2X | 17 dk 40 sn | 6,8 | 1x |
+| Tekrar atlama + aynı anda 2 Video2X (`video2x_hizli.ps1`) | 7 dk 24 sn | 16,2 | 2,4x |
+| **DirectML aracı** (`directml_buyut.bat`) | **3 dk 20 sn** | **36,0** | **5,3x** |
+
+Diğer kaynaklar, DirectML aracıyla:
+
+| Kaynak | Çıktı | kare/sn | Ölçülen uzunluk |
+|---|---|---|---|
+| 1080p, tam bölüm | 3840×2160 (x2) | **34,5** | 24 dk |
+| 1080p, canlı renk açık | 3840×2160 (x2) | 35,1 | 3 dk |
+| 1080p, tekrar atlama **kapalı** | 3840×2160 (x2) | 21,1 | 12 sn |
+| 720p | 3840×2160 (x3) | 32,7 | 12 sn |
+| 396p | 2816×1584 (x4) | 57,6 | 12 sn |
+
+12 saniyelik kliplerde açılış süresi hızı düşürür; aynı klip tekrar atlama açıkken 27,4 kare/sn verdi.
+
+### Neden bu kadar hızlı?
+
+DirectML ayrı bir büyütme programı değil, Windows'ta yapay zekâ modellerini ekran kartında çalıştıran Microsoft kütüphanesi. Model aynı kalıyor, onu çalıştıran motor değişiyor.
+
+| Adım | Yalnız model, kare/sn |
+|---|---|
+| Video2X (ncnn/Vulkan, kare 200 piksellik parçalara bölünür) | 7,0-7,2 |
+| DirectML, kare bölünmeden, tam hassasiyet (FP32) | 8,2 |
+| + yarım hassasiyet (FP16) | 19,1 |
+| + renk dönüşümü de ekran kartında (YUV giriş/çıkış) | **24,5** |
+
+Üstüne **tekrar atlama** gelir: animede aynı çizim birkaç kare ekranda kalır. Öncekiyle aynı olan kare yeniden büyütülmez, büyütülmüş hali kopyalanır; kare sayısı ve süre değişmez. Tam bölümde karelerin %47'si büyütüldü. Kazanç sahneye göre değişir. Artık en yavaş halka ekran kartı değil, işlemcideki x264 kaydı.
+
+### Kalite düşüyor mu?
+
+- 5 dakikanın bütün kareleri Video2X çıktısıyla karşılaştırıldı: 255 üzerinden en büyük yerel fark 4,9; kayan ya da siyah kare yok. Gözle ayırt edemedik.
+- Tekrar atlama açık ve kapalı çıktılar arasındaki en büyük yerel fark 1,6.
+- **Renk** kaynaktakiyle aynı kalır (fark %2'nin altında). İstersen **canlı renk** seçeneği doygunluğu %20 artırır.
+- **Parlaklık:** Model açık tonları 3-4 seviye parlatıyordu; araç bunu düzeltip kaynağa eşitliyor.
+
+### Sınırlar
+
+Yalnız Windows ve yalnız RX 9070 XT ile denendi. DirectML'in NVIDIA ve Intel kartlarda da çalışması beklenir, denenmedi. HDR ve değişken kare hızlı videolar desteklenmez.
 
 ## Öncesi ve sonrası
 
@@ -40,7 +97,7 @@ Tam boy kareler: [önce (1080p)](kareler/once) · [sonra (4K)](kareler/sonra). "
 
 Düzeltilmiş betik 1000 karelik klipte denendi: 1000/1000 kare, sıra doğru, renk kaynakla uyumlu.
 
-**Anizium 4K:** Renkleri 1080p kaynağa göre %15-18 daha doygun, ton kayması yok (8 kare ölçümü). Kaynak bir fansub sürümü olduğu için resmi yayınla karşılaştırılmadan kesin sayılmaz.
+**Anizium 4K:** Renkleri 1080p kaynağa göre %15-18 daha doygun, ton kayması yok (8 kare ölçümü). Hizalı 12 karelik ikinci ölçümde fark tam 1,20 kat çıktı ve bütün renklerde aynı. Kaynak bir fansub sürümü olduğu için resmi yayınla karşılaştırılmadan kesin sayılmaz.
 
 ## Süre
 
@@ -106,27 +163,6 @@ Video2X 6.4.0, aynı model ve ölçek. Kareleri diske PNG yazmadan bellekte işl
 ```
 video2x.exe -i bolum.mp4 -o bolum_4k.mp4 -p realesrgan -s 2 --realesrgan-model realesr-animevideov3 -c libx264 -e crf=16 -e preset=medium
 ```
-
-## Daha hızlısı: DirectML ve tekrar eden kareleri atlamak
-
-Aynı model (`realesr-animevideov3`), aynı kayıt ayarı (x264 medium CRF 16), RX 9070 XT, 1080p → 4K. Üç yöntem aynı 5 dakikalık bölümde (7193 kare), video kaydı dahil:
-
-| Yöntem | Süre | kare/sn |
-|---|---|---|
-| Video2X | 17 dk 40 sn | 6,8 |
-| Tekrar atlama + aynı anda 2 Video2X (`video2x_hizli.ps1`) | 7 dk 24 sn | 16,2 |
-| **DirectML + tekrar atlama** (`directml_buyut.bat`) | **3 dk 20 sn** | **36,0** |
-
-**Tam bölüm, DirectML:** 23 dk 53 sn'lik 1080p bölüm **16,6 dakikada** bitti (34,5 kare/sn). 34357 karenin hepsi yerinde, ses kaynakla birebir aynı.
-
-- **DirectML nedir?** Ayrı bir büyütme programı değil; Windows'ta yapay zekâ modellerini ekran kartında çalıştıran Microsoft kütüphanesi. Model aynı kalıyor, onu çalıştıran motor değişiyor. Kareyi parçalara bölmeden ve yarım hassasiyetle (FP16) işliyoruz; yalnız model hızı ~24,5 kare/sn (Video2X'te 7,0-7,2).
-- **Tekrar atlama:** Animede aynı çizim birkaç kare ekranda kalır. Öncekiyle aynı olan kare yeniden büyütülmez, büyütülmüş hali kopyalanır; kare sayısı ve süre değişmez. Bu bölümde karelerin %47'si büyütüldü. Kazanç sahneye göre değişir.
-- **Atlamadan:** 12 saniyelik klipte 21,1 kare/sn, atlayarak 27,4 (kısa klipte açılış süresi hızı düşürüyor). İki çıktı arasındaki en büyük yerel fark 255 üzerinden 1,6.
-- **Görüntü:** 5 dakikanın bütün kareleri Video2X çıktısıyla karşılaştırıldı; en büyük yerel fark 4,9, kayan ya da siyah kare yok. Gözle ayırt edemedik. DirectML çıktısı kaynaktan ~1,3 seviye daha parlak, renk tonu kaynağa biraz daha yakın.
-- **Diğer ölçekler:** 720p x3 ve 396p x4, 12 saniyelik kliplerde denendi (32,7 ve 57,6 kare/sn).
-- **Sınırlar:** Yalnız Windows ve yalnız RX 9070 XT ile denendi. DirectML'in NVIDIA ve Intel kartlarda da çalışması beklenir, denenmedi. HDR ve değişken kare hızlı videolar desteklenmez.
-
-[Kullanımı aşağıda](#en-hızlısı-directml).
 
 ## Dosya boyutu
 
@@ -335,7 +371,8 @@ tools\ffmpeg\bin\ffprobe.exe
 
 - **Ölçek sorulur:** Enter = otomatik (600 satıra kadar x4, 800'e kadar x3, üstü x2).
 - **Tekrar eden kareler atlansın mı?** Enter ya da E = atla (daha hızlı), H = her kareyi büyüt.
-- Sorusuz: `directml_buyut.bat -Olcek 0 -Atla e bolum.mkv`
+- **Renkler %20 canlandırılsın mı?** Enter ya da H = kaynaktaki gibi kalır, E = daha canlı. Canlı çıktının adına `_canli` eklenir.
+- Sorusuz: `directml_buyut.bat -Olcek 0 -Atla e -Canli h bolum.mkv`
 - Ses kopyalanır. `.mkv` kaynakta altyazı ve ekler de kopyalanır; `.mp4`'e konamayan altyazı için uyarır.
 - Çıktı `output\<ad>_directml_x2.mp4`; var olanın üzerine yazmaz. Kare sayısı ya da zamanı kaynakla tutmazsa `[TAMAM]` yazmaz ve yarım dosyayı siler.
 - `modeller\` içindeki dosyalar Real-ESRGAN'ın resmî ağırlıklarından `model_yap.py` ile üretildi.
