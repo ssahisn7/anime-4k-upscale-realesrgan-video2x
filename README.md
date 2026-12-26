@@ -43,10 +43,12 @@ Diğer kaynaklar, DirectML aracıyla:
 |---|---|---|---|
 | 1080p, tam bölüm | 3840×2160 (x2) | **34,5** | 24 dk |
 | 1080p, canlı renk açık | 3840×2160 (x2) | 35,1 | 3 dk |
+| 720p, tam bölüm (Bleach 202) | 3840×2160 (x3) | **26,6** | 24 dk 15 sn, **21,9 dakikada** bitti |
+| 480p, tam bölüm (Bleach 48) | 2560×1920 (x4) | **45,5** | 23 dk 13 sn, **12,2 dakikada** bitti |
 | 720p | 3840×2160 (x3) | 32,7 | 12 sn |
 | 396p | 2816×1584 (x4) | 57,6 | 12 sn |
 
-12 saniyelik kliplerde açılış süresi hızı düşürür. Her kareyi büyütmek istersen 24 dakikalık bölüm ~24 dakika sürer (5 dakikalık ölçümden hesap), yani aşağı yukarı videonun kendi süresi kadar.
+Hız, tekrar eden kare sayısına göre değişir: Bleach 202'de karelerin %75'i, Bleach 48'de %71'i büyütüldü, kalanı tekrar olduğu için atlandı. 480p kaynak 4:3 olduğundan x4 çıktısı tam 4K değil, 2560×1920. 12 saniyelik kliplerde açılış süresi hızı düşürür, sahne de bütün bölümü temsil etmeyebilir. Her kareyi büyütmek istersen 24 dakikalık bölüm ~24 dakika sürer (5 dakikalık ölçümden hesap), yani aşağı yukarı videonun kendi süresi kadar.
 
 ### Neden bu kadar hızlı?
 
@@ -181,9 +183,11 @@ Tam bölümler, ses dahil. Çıktılar x264 medium CRF 16 (Anizium hariç). MB =
 | Naruto: Sunny Side Battle | 11 dk 27 sn | 704×464 H.264, 80 MB | x4, 2816×1856, 799 MB | ~10 kat | 70 MB |
 | Bleach 208 | 24 dk 22 sn | 704×396 HEVC, 54 MB | x4, 2816×1584, 1.587 MB | ~30 kat | 65 MB |
 | Kono Oto Tomare! 1 | 23 dk 55 sn | 1280×720 HEVC, 77 MB | x3, 3840×2160, 2.259 MB | ~29 kat | 94 MB |
+| Bleach 48, DirectML aracı | 23 dk 13 sn | 640×480 HEVC, 55 MB | x4, 2560×1920, 1.741 MB | ~32 kat | 75 MB |
+| Bleach 202, DirectML aracı | 24 dk 15 sn | 1280×720 H.264, 200 MB | x3, 3840×2160, 2.840 MB | ~14 kat | 117 MB |
 | Karşılaştırma: Anizium 4K (Super no Ura 1) | 23 dk 40 sn | | 3840×2160 H.264, 1.755 MB | | 74 MB |
 
-İlk satır eski betikle üretildi (23 kare eksik, bazı kareler tekrarlı; boyuta etkisi küçüktür). Naruto, Bleach ve Kono çıktıları Video2X ile yapıldı.
+İlk satır eski betikle üretildi (23 kare eksik, bazı kareler tekrarlı; boyuta etkisi küçüktür). Naruto, Bleach 208 ve Kono çıktıları Video2X ile yapıldı.
 
 **DirectML dosyayı büyütmüyor, biraz küçültüyor.** Aynı 5 dakika (7193 kare), aynı kayıt ayarı, yalnız görüntü:
 

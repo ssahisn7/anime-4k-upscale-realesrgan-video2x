@@ -45,10 +45,12 @@ Other sources with the DirectML tool:
 |---|---|---|---|
 | 1080p, full episode | 3840×2160 (x2) | **34.5** | 24 min |
 | 1080p, vivid colours on | 3840×2160 (x2) | 35.1 | 3 min |
+| 720p, full episode (Bleach 202) | 3840×2160 (x3) | **26.6** | 24 min 15 s, done in **21.9 minutes** |
+| 480p, full episode (Bleach 48) | 2560×1920 (x4) | **45.5** | 23 min 13 s, done in **12.2 minutes** |
 | 720p | 3840×2160 (x3) | 32.7 | 12 s |
 | 396p | 2816×1584 (x4) | 57.6 | 12 s |
 
-Start-up time lowers the speed on 12-second clips. If you want every frame upscaled, a 24-minute episode takes ~24 minutes (estimated from the 5-minute run), roughly the length of the video itself.
+Speed depends on how many frames repeat: 75% of the frames were upscaled in Bleach 202 and 71% in Bleach 48; the rest were repeats and were skipped. The 480p source is 4:3, so its x4 output is 2560×1920 rather than full 4K. Start-up time lowers the speed on 12-second clips, and one scene may not represent a whole episode. If you want every frame upscaled, a 24-minute episode takes ~24 minutes (estimated from the 5-minute run), roughly the length of the video itself.
 
 ### Why is it so fast?
 
@@ -183,9 +185,11 @@ Full episodes, audio included. Outputs are x264 medium CRF 16 (except Anizium). 
 | Naruto: Sunny Side Battle | 11 min 27 s | 704×464 H.264, 80 MB | x4, 2816×1856, 799 MB | ~10x | 70 MB |
 | Bleach 208 | 24 min 22 s | 704×396 HEVC, 54 MB | x4, 2816×1584, 1,587 MB | ~30x | 65 MB |
 | Kono Oto Tomare! 1 | 23 min 55 s | 1280×720 HEVC, 77 MB | x3, 3840×2160, 2,259 MB | ~29x | 94 MB |
+| Bleach 48, DirectML tool | 23 min 13 s | 640×480 HEVC, 55 MB | x4, 2560×1920, 1,741 MB | ~32x | 75 MB |
+| Bleach 202, DirectML tool | 24 min 15 s | 1280×720 H.264, 200 MB | x3, 3840×2160, 2,840 MB | ~14x | 117 MB |
 | For comparison: Anizium 4K (Super no Ura 1) | 23 min 40 s | | 3840×2160 H.264, 1,755 MB | | 74 MB |
 
-The first row was made with the old script (23 frames missing, some duplicated; the effect on size is small). The Naruto, Bleach and Kono outputs were made with Video2X.
+The first row was made with the old script (23 frames missing, some duplicated; the effect on size is small). The Naruto, Bleach 208 and Kono outputs were made with Video2X.
 
 **DirectML doesn't make files larger; they come out slightly smaller.** Same 5 minutes (7193 frames), same encoding settings, video only:
 
