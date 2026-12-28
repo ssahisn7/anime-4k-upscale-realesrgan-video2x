@@ -75,7 +75,7 @@ DirectML is not a separate upscaler: it is Microsoft's library for running AI mo
 
 ### Limits
 
-Tested only on Windows with an RX 9070 XT. DirectML should also work on NVIDIA and Intel cards, but we haven't tried. HDR and variable-frame-rate videos are not supported.
+Tested only on Windows with an RX 9070 XT. DirectML should also work on NVIDIA and Intel cards, but we haven't tried. HDR and variable-frame-rate videos are not supported; if a constant-rate video is only missing a few frames, the previous frame fills each gap.
 
 ## Before and after (DirectML tool)
 

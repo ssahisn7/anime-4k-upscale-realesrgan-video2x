@@ -73,7 +73,7 @@ DirectML ayrı bir büyütme programı değil, Windows'ta yapay zekâ modellerin
 
 ### Sınırlar
 
-Yalnız Windows ve yalnız RX 9070 XT ile denendi. DirectML'in NVIDIA ve Intel kartlarda da çalışması beklenir, denenmedi. HDR ve değişken kare hızlı videolar desteklenmez.
+Yalnız Windows ve yalnız RX 9070 XT ile denendi. DirectML'in NVIDIA ve Intel kartlarda da çalışması beklenir, denenmedi. HDR ve değişken kare hızlı videolar desteklenmez; sabit kare hızlı videoda birkaç kare eksikse boşluk önceki kareyle doldurulur.
 
 ## Öncesi ve sonrası (DirectML aracı)
 

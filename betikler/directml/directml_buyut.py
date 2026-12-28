@@ -21,6 +21,12 @@ def bilgi(yol):
 def zamanlar(yol, sira):
     r = sp.run([FP, "-v", "error", "-select_streams", str(sira), "-show_entries", "packet=pts_time", "-of", "csv=p=0", yol], capture_output=True, text=True)
     return np.sort(np.array([float(x.split(",")[0]) for x in r.stdout.split() if x[0] not in "N,"]))
+def izgara(z, hiz):
+    n, f = len(z), float(hiz); g = (z - z[0]) * f
+    if np.abs(g - np.arange(n)).max() <= .6: return np.ones(n, int)
+    yer = np.rint(g).astype(int); adim = np.diff(yer)
+    if np.abs(g - yer).max() > .35 or adim.min() < 1 or yer[-1] + 1 > n * 1.5: raise Hata("kare hizi degisken; bu arac yalniz sabit kare hizini destekliyor")
+    return np.append(adim, 1)
 def ayni(a, b, w, h):
     i = 0
     for pw, ph in ((w, h), (w // 2, h // 2), (w // 2, h // 2)):
@@ -43,7 +49,8 @@ def isle(yol, olcek, atla, canli, hedef=None):
     if w * s > 4096 or h * s > 2400: raise Hata(f"{w}x{h} kaynak bu arac icin fazla buyuk")
     z = zamanlar(yol, v["index"]); n = len(z)
     if n < 2: raise Hata("kareler sayilamadi")
-    if np.abs(z - z[0] - np.arange(n) / float(hiz)).max() > .6 / float(hiz): raise Hata("kare hizi degisken; bu arac yalniz sabit kare hizini destekliyor")
+    tekrar = izgara(z, hiz); top = int(tekrar.sum())
+    if top > n: print(f"  Kaynakta {top - n} kare eksik: bosluklar onceki kareyle doldurulacak, sure ve ses kaymaz")
     uz = Path(yol).suffix.lower(); uz = uz if uz in (".mp4", ".mkv") else ".mkv"
     ek = "" if not canli else "_canli" if canli == 20 else f"_canli{canli}"; ck = KOK / "output"; ck.mkdir(exist_ok=True); son = hedef or ck / f"{Path(yol).stem}_directml_x{s}{ek}{uz}"; yarim = son.with_name(son.stem + "_yarim" + uz)
     if son.exists(): print(f"  [ATLANDI] Zaten var: {son.name}"); return True
@@ -87,10 +94,10 @@ def isle(yol, olcek, atla, canli, hedef=None):
         while not dur.is_set():
             b = coz.stdout.read(B)
             if len(b) < B: break
-            b = np.frombuffer(b, np.uint8); durum["okunan"] += 1
-            if atla and son_k is not None and ayni(son_k, b, w, h): say += 1; continue
+            b = np.frombuffer(b, np.uint8); kac = int(tekrar[durum["okunan"]]) if durum["okunan"] < n else 1; durum["okunan"] += 1
+            if atla and son_k is not None and ayni(son_k, b, w, h): say += kac; continue
             if son_k is not None: koy(gq, (son_k, say))
-            son_k, say = b, 1; durum["benzersiz"] += 1
+            son_k, say = b, kac; durum["benzersiz"] += 1
         if son_k is not None: koy(gq, (son_k, say))
         koy(gq, None)
     doy = np.array([1 + canli / 100], np.float16)
@@ -110,7 +117,7 @@ def isle(yol, olcek, atla, canli, hedef=None):
     try:
         while any(t.is_alive() for t in isler):
             isler[2].join(2); g = time.time() - t0; y = durum["yazilan"]
-            if y: print("\r" + f"  {y}/{n} (%{100*y/n:.0f})  {y/g:.1f} kare/sn  kalan {(n-y)*g/y/60:.1f} dk   "[:max(1, shutil.get_terminal_size().columns - 1)], end="", flush=True)
+            if y: print("\r" + f"  {y}/{top} (%{100*y/top:.0f})  {y/g:.1f} kare/sn  kalan {(top-y)*g/y/60:.1f} dk   "[:max(1, shutil.get_terminal_size().columns - 1)], end="", flush=True)
     except KeyboardInterrupt: hata.append("durduruldu"); dur.set()
     print()
     if hata: coz.kill(); kod.kill()
@@ -121,8 +128,8 @@ def isle(yol, olcek, atla, canli, hedef=None):
         if r1 or r2: hata.append(f"ffmpeg hatasi (okuma {r1}, kayit {r2})")
         else:
             c = zamanlar(str(yarim), 0)
-            if not (durum["okunan"] == durum["yazilan"] == len(c) == n): hata.append(f"kare sayisi tutmuyor: kaynak {n}, okunan {durum['okunan']}, yazilan {len(c)}")
-            elif np.abs((c - c[0]) - (z - z[0])).max() > .6 / float(hiz): hata.append("kare zamanlari tutmuyor")
+            if durum["okunan"] != n or not durum["yazilan"] == len(c) == top: hata.append(f"kare sayisi tutmuyor: kaynak {n}, okunan {durum['okunan']}, beklenen {top}, yazilan {len(c)}")
+            elif np.abs((c - c[0])[np.cumsum(tekrar) - tekrar] - (z - z[0])).max() > .6 / float(hiz): hata.append("kare zamanlari tutmuyor")
     if hata: yarim.unlink(missing_ok=True); raise Hata("; ".join(hata))
     yarim.rename(son); print(f"  [TAMAM] {son.name}\n  {sure/60:.1f} dk, {n/sure:.1f} kare/sn, buyutulen kare {durum['benzersiz']}/{n} (%{100*durum['benzersiz']/n:.0f})", flush=True); return True
 def ornek_yap(yol, olcek, atla, kls):
