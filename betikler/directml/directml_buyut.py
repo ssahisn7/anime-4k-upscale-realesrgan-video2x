@@ -110,7 +110,7 @@ def isle(yol, olcek, atla, canli, hedef=None):
     try:
         while any(t.is_alive() for t in isler):
             isler[2].join(2); g = time.time() - t0; y = durum["yazilan"]
-            if y: print(f"\r  {y}/{n} (%{100*y/n:.0f})  {y/g:.1f} kare/sn  kalan {(n-y)*g/y/60:.1f} dk   ", end="", flush=True)
+            if y: print("\r" + f"  {y}/{n} (%{100*y/n:.0f})  {y/g:.1f} kare/sn  kalan {(n-y)*g/y/60:.1f} dk   "[:max(1, shutil.get_terminal_size().columns - 1)], end="", flush=True)
     except KeyboardInterrupt: hata.append("durduruldu"); dur.set()
     print()
     if hata: coz.kill(); kod.kill()
