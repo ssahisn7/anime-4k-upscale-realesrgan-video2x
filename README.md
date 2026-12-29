@@ -283,7 +283,7 @@ Aynı klip, aynı model ağırlıkları; NVIDIA kartta PyTorch (`torch.compile`,
 | L4 (NVENC H.264) | 9,1 | ~1 saat 5 dk | saatte 2,73 birim, bölüm başına ~3 |
 | L4 (x264 medium CRF 16) | 8,3 | ~1 saat 10 dk | |
 | T4 (NVENC H.264) | 2,9 | ~3 saat 20 dk | saatte 1,32 birim |
-| G4 | ölçülemedi | | 23 Aralık 2026'da boş kart verilmedi |
+| G4 | ölçülemedi | | boş kart bulmak çok zor: 23 Aralık 2026'dan beri neredeyse her gün denendi, hiç çıkmadı (son deneme 29 Aralık 2026) |
 
 - Görüntü Video2X ile aynı düzeyde: SSIM 0,994 (A100 veryfast 0,994, medium 0,994).
 - A100'de model tek başına 43,5 kare/sn. NVENC olmadığı için kayıt işlemcide (12 vCPU) yapılıyor; `medium` ayarında darboğaz kart değil, işlemci. Betik: [betikler/colab_olcum_a100.py](betikler/colab_olcum_a100.py).

@@ -285,7 +285,7 @@ Same clip, same model weights, run with PyTorch (`torch.compile`, fp16) on NVIDI
 | L4 (NVENC H.264) | 9.1 | ~1 h 5 min | 2.73 units per hour, ~3 per episode |
 | L4 (x264 medium CRF 16) | 8.3 | ~1 h 10 min | |
 | T4 (NVENC H.264) | 2.9 | ~3 h 20 min | 1.32 units per hour |
-| G4 | not measured | | no GPU was available on 23 December 2026 |
+| G4 | not measured | | very hard to get: tried almost every day since 23 December 2026, never available (last try 29 December 2026) |
 
 - Picture quality is on par with Video2X: SSIM 0.994 (A100 veryfast 0.994, medium 0.994).
 - On the A100 the model alone runs at 43.5 fps. It has no NVENC, so encoding runs on the CPU (12 vCPUs); at `medium` the bottleneck is the CPU, not the GPU. Script: [betikler/colab_olcum_a100.py](betikler/colab_olcum_a100.py).
