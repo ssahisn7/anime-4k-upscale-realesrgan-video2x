@@ -400,6 +400,8 @@ Speeds below 1080p are not a like-for-like comparison: Adore produces fewer pixe
 - **Blind viewing:** an AI model (Gemini 4 Neon) watched 10-second side-by-side clips without model names and with the sides mixed. There is one clip per source, so this is not a definitive ranking.
 - Fallin (fp16), the same author's earlier model, did not work on DirectML: no error, but it enlarged the picture without improving it.
 
+It is great to see a Turkish developer build a model at this level. Congratulations to renarchi; we look forward to what comes next. 👏
+
 ## Bleach 208: source, x4 and Anizium 1440p
 
 ![Source, x4, Anizium](kareler/karsilastirma/bleach-uclu.jpg)

@@ -398,6 +398,8 @@ Süreler kısa kliplerin hızından, piksel sayısına göre hesaplandı; A100'd
 - **Kör izleme:** 10 saniyelik yan yana klipler, model adı verilmeden ve taraflar karışık olarak yapay zekâya (Gemini 4 Neon) izletildi. Her kaynaktan tek klip var, sonuç kesin bir sıralama değil.
 - Aynı geliştiricinin önceki modeli Fallin (fp16) DirectML'de çalışmadı: hata vermedi ama görüntüyü iyileştirmeden büyüttü.
 
+Bu seviyede bir modeli bir Türk geliştiricinin yapması başlı başına harika bir şey. renarchi'yi tebrik ediyor, başarılarının devamını bekliyoruz. 👏
+
 ## Bleach 208: kaynak, x4 ve Anizium 1440p
 
 ![Kaynak, x4, Anizium](kareler/karsilastirma/bleach-uclu.jpg)
