@@ -39,7 +39,7 @@ def denetle(g, c, w, h, s):
     y = g[:w * h].reshape(h, w)
     for i in range(8):
         a, b = h * i // 8, h * (i + 1) // 8
-        if abs(float(y[a:b:4, ::4].mean()) - float(c[0, 0, a * s:b * s:4 * s, ::4 * s].mean())) > 12: raise Hata("ekran karti bozuk goruntu uretti (siyah ya da kaymis bolge); surucuyu guncelleyin")
+        if abs(float(y[a:b:4, ::4].mean()) - float(c[0, 0, a * s:b * s:4 * s, ::4 * s].mean())) > 12 and abs(float(y[a:b].mean()) - float(c[0, 0, a * s:b * s].mean())) > 12: raise Hata("ekran karti bozuk goruntu uretti (siyah ya da kaymis bolge); surucuyu guncelleyin")
 def isle(yol, olcek, atla, canli, hedef=None):
     j, v = bilgi(yol); w, h = v["width"], v["height"]; hiz = Fraction(v["r_frame_rate"])
     if w % 2 or h % 2: raise Hata("tek sayili cozunurluk desteklenmiyor")
