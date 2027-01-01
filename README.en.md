@@ -53,6 +53,18 @@ Other sources with the DirectML tool:
 
 Speed depends on how many frames repeat: 75% of the frames were upscaled in Bleach 202 and 71% in Bleach 48; the rest were repeats and were skipped. The 480p source is 4:3, so its x4 output is 2560×1920 rather than full 4K. Start-up time lowers the speed on 12-second clips, and one scene may not represent a whole episode. If you want every frame upscaled, a 24-minute episode takes ~24 minutes (estimated from the 5-minute run), roughly the length of the video itself.
 
+### A season in a row: 14 episodes in 4 h 5 min
+
+Season 1 of *Miss Kobayashi's Dragon Maid*, 14 episodes of ~24 minutes each, upscaled one after another with the DirectML tool. The source files had mixed resolutions. Repeat skipping and 20% vivid colour were on, encoded with x264 medium CRF 16:
+
+| Source | Episodes | Output | Time per episode | fps | Average size |
+|---|---|---|---|---|---|
+| 1080p | 5 | 3840×2160 (x2) | **18.6 min** (17.9-19.1) | 30.7 | 2,864 MB |
+| 720p | 8 | 3840×2160 (x3) | **17.2 min** (16.0-18.5) | 33.1 | 2,826 MB |
+| 480p | 1 | 3408×1920 (x4) | **14.2 min** | 40.4 | 2,367 MB |
+
+The average was 17.5 minutes per episode. Times are wall-clock and include program start-up; files were also being copied to and from the same PC during the run. The 1080p episodes were slower than the 16.6-minute full episode above; we haven't measured why. Every source frame is present in the outputs.
+
 ### Why is it so fast?
 
 DirectML is not a separate upscaler: it is Microsoft's library for running AI models on the GPU in Windows. The model stays the same, only the engine running it changes.

@@ -51,6 +51,18 @@ Diğer kaynaklar, DirectML aracıyla:
 
 Hız, tekrar eden kare sayısına göre değişir: Bleach 202'de karelerin %75'i, Bleach 48'de %71'i büyütüldü, kalanı tekrar olduğu için atlandı. 480p kaynak 4:3 olduğundan x4 çıktısı tam 4K değil, 2560×1920. 12 saniyelik kliplerde açılış süresi hızı düşürür, sahne de bütün bölümü temsil etmeyebilir. Her kareyi büyütmek istersen 24 dakikalık bölüm ~24 dakika sürer (5 dakikalık ölçümden hesap), yani aşağı yukarı videonun kendi süresi kadar.
 
+### Bir sezon art arda: 14 bölüm, 4 saat 5 dakika
+
+*Miss Kobayashi's Dragon Maid* 1. sezon, her biri ~24 dakikalık 14 bölüm, DirectML aracıyla sırayla büyütüldü. Kaynak dosyalar karışık çözünürlükteydi. Tekrar atlama ve %20 canlı renk açık, kayıt x264 medium CRF 16:
+
+| Kaynak | Bölüm sayısı | Çıktı | Bölüm başına süre | kare/sn | Ortalama boyut |
+|---|---|---|---|---|---|
+| 1080p | 5 | 3840×2160 (x2) | **18,6 dk** (17,9-19,1) | 30,7 | 2.864 MB |
+| 720p | 8 | 3840×2160 (x3) | **17,2 dk** (16,0-18,5) | 33,1 | 2.826 MB |
+| 480p | 1 | 3408×1920 (x4) | **14,2 dk** | 40,4 | 2.367 MB |
+
+Bölüm başına ortalama 17,5 dakika. Süreler saat farkıyla ölçüldü, programın açılışı dahil; arada aynı bilgisayara dosya da kopyalanıyordu. 1080p bölümler yukarıdaki 16,6 dakikalık tam bölümden yavaş çıktı; sebebini ayrıca ölçmedik. Çıktılarda kaynağın bütün kareleri var.
+
 ### Neden bu kadar hızlı?
 
 DirectML ayrı bir büyütme programı değil, Windows'ta yapay zekâ modellerini ekran kartında çalıştıran Microsoft kütüphanesi. Model aynı kalıyor, onu çalıştıran motor değişiyor.
