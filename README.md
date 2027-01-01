@@ -83,6 +83,26 @@ DirectML ayrı bir büyütme programı değil, Windows'ta yapay zekâ modellerin
 - **Renk** kaynaktakiyle aynı kalır (fark %2'nin altında). İstersen **canlı renk** seçeneği doygunluğu %20 (ya da senin yazdığın oranda) artırır; karar vermeden önce 15 saniyelik yan yana örnek izleyebilirsin.
 - **Parlaklık:** Model açık tonları 3-4 seviye parlatıyordu; araç bunu düzeltip kaynağa eşitliyor.
 
+### İkinci model: Adore (1080p için)
+
+Araçta varsayılan modelin yanında [renarchi'nin Adore modeli](https://github.com/renarchi/Re-SISR) de seçilebilir. Yalnız 2 kat büyütür; 480p ve 720p kaynakta 4K'ya ulaşmaz, onlarda varsayılan model daha uygun.
+
+Aynı 1 dakikalık 1080p klip (1439 kare, *Miss Kobayashi's Dragon Maid* S2), RX 9070 XT, x264 medium CRF 16 kaydı dahil:
+
+| | Tekrar atlama açık | Tekrar atlama kapalı | Dosya (atlama açık) |
+|---|---|---|---|
+| `animevideov3` (varsayılan) | 31,5 kare/sn | 24,4 kare/sn | 92 MB |
+| **Adore** | **34,3 kare/sn** | **32,8 kare/sn** | 100 MB |
+
+Tam bölümde henüz ölçülmedi.
+
+![Kaynak, animevideov3 ve Adore](kareler/karsilastirma/adore.jpg)
+
+- **Adore:** çizgiler daha ince ve kaynağa daha yakın; sıkıştırma izleri ve eğik kenarlardaki tırtıklar kısmen kalıyor.
+- **animevideov3:** çizgiler daha kalın ve keskin, izleri daha iyi temizliyor; ince dokuları biraz düzleştiriyor.
+- Hareket hâlinde gözle fark görmedik. Modellerin adı söylenmeden, taraflar değiştirilerek yapılan iki yan yana karşılaştırmada yapay zekâ (Gemini 4 Neon) ikisinde de `animevideov3`'ü daha net ve temiz buldu. Kısaca: **Adore hızlı, `animevideov3` kaliteli seçenek.**
+- Aynı geliştiricinin önceki modeli Fallin (fp16) DirectML'de çalışmadı: hata vermedi ama görüntüyü iyileştirmeden büyüttü.
+
 ### Sınırlar
 
 Yalnız Windows ve yalnız RX 9070 XT ile denendi. DirectML'in NVIDIA ve Intel kartlarda da çalışması beklenir, denenmedi. HDR ve değişken kare hızlı videolar desteklenmez; sabit kare hızlı videoda birkaç kare eksikse boşluk önceki kareyle doldurulur.
@@ -406,14 +426,15 @@ tools\ffmpeg\bin\ffprobe.exe
 1. Bir kez `directml_kur.bat` çalıştır. Python, ONNX Runtime DirectML ve NumPy'yi python.org ile PyPI'den indirir, SHA-256 özetlerini doğrular ve yalnız bu klasöre (`tools\python`) açar; sisteme bir şey kurmaz.
 2. Videoyu (ya da birkaçını) `directml_buyut.bat` üzerine sürükle.
 
+- **Model sorulur:** Enter ya da 1 = `animevideov3`, 2 = Adore (ince çizgi, yalnız x2; ölçek sorulmaz). Sorusuz: `-Model adore`. Adore çıktısının adına `_adore` eklenir.
 - **Ölçek sorulur:** Enter = otomatik (600 satıra kadar x4, 800'e kadar x3, üstü x2).
 - **Tekrar eden kareler atlansın mı?** Enter ya da E = atla (daha hızlı), H = her kareyi büyüt.
 - **Önce 15 saniyelik örnek ister misin?** E dersen videonun ortasından 15 saniyeyi seçtiğin ayarlarla büyütür (RX 9070 XT'de ~15 sn) ve oynatıcıda açar: solda kaynak rengi, sağda canlı renk. İzledikten sonra karar verirsin: `K` = kaynak rengi, `C` = canlı, `5-50` arası sayı = o oranla yeni örnek, `I` = iptal. Birden fazla videoda örnek ilkinden alınır, seçim hepsine uygulanır.
 - **Örnek istemezsen, renkler %20 canlandırılsın mı?** Enter ya da H = kaynaktaki gibi kalır, E = daha canlı. Canlı çıktının adına `_canli` eklenir (başka oranda `_canli35` gibi).
-- Sorusuz: `directml_buyut.bat -Olcek 0 -Atla e -Canli h bolum.mkv` (`-Canli` e, h ya da 0-50 arası bir yüzde alır)
+- Sorusuz: `directml_buyut.bat -Model animevideov3 -Olcek 0 -Atla e -Canli h bolum.mkv` (`-Canli` e, h ya da 0-50 arası bir yüzde alır)
 - Ses kopyalanır. `.mkv` kaynakta altyazı ve ekler de kopyalanır; `.mp4`'e konamayan altyazı için uyarır.
 - Çıktı `output\<ad>_directml_x2.mp4`; var olanın üzerine yazmaz. Kare sayısı ya da zamanı kaynakla tutmazsa `[TAMAM]` yazmaz ve yarım dosyayı siler.
-- `modeller\` içindeki dosyalar Real-ESRGAN'ın resmî ağırlıklarından `model_yap.py` ile üretildi.
+- `modeller\` içindeki `animevideov3` dosyaları Real-ESRGAN'ın resmî ağırlıklarından `model_yap.py` ile, `adore` dosyaları Adore'un resmî dosyasından `adore_yap.py` ile üretildi.
 
 DirectML kullanmak istemeyenler için `betikler/video2x_hizli.ps1`, Video2X klasör düzeniyle çalışır: `powershell -ExecutionPolicy Bypass -File video2x_hizli.ps1 -Girdi bolum.mkv -Cikti bolum_4k.mkv`
 
@@ -448,6 +469,6 @@ video2x.exe -i bolum.mkv -o bolum_x4.mkv -p realesrgan -s 4 --realesrgan-model r
 
 ## Lisans
 
-Betikler ve yazılar [MIT lisansı](LICENSE) ile paylaşılır: kullanabilir, değiştirebilir ve dağıtabilirsin. Anime kareleri bu lisansa dahil değildir. Video2X, Real-ESRGAN programı ve FFmpeg depoda yer almaz, kendi lisanslarına tabidir. `betikler/directml/modeller` içindeki modeller Real-ESRGAN ağırlıklarından dönüştürülmüştür ve [BSD-3-Clause lisansına](betikler/directml/modeller/LISANS-Real-ESRGAN.txt) tabidir.
+Betikler ve yazılar [MIT lisansı](LICENSE) ile paylaşılır: kullanabilir, değiştirebilir ve dağıtabilirsin. Anime kareleri bu lisansa dahil değildir. Video2X, Real-ESRGAN programı ve FFmpeg depoda yer almaz, kendi lisanslarına tabidir. `betikler/directml/modeller` içindeki `animevideov3` modelleri Real-ESRGAN ağırlıklarından dönüştürülmüştür ve [BSD-3-Clause lisansına](betikler/directml/modeller/LISANS-Real-ESRGAN.txt) tabidir. `adore` modelleri **renarchi**'nindir ve [CC BY-NC-SA 4.0 lisansına](betikler/directml/modeller/LISANS-Adore.txt) tabidir: ticari kullanılamaz.
 
 Kareler "Super no Ura de Yani Suu Futari", "Naruto Shippuuden: Sunny Side Battle", "Bleach" ve "Kono Oto Tomare!" animelerinden, yalnız teknik karşılaştırma içindir; hakları sahiplerine aittir. Bu depoda video yoktur.

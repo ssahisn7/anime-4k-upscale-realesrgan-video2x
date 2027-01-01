@@ -85,6 +85,26 @@ DirectML is not a separate upscaler: it is Microsoft's library for running AI mo
 - **Colour** stays the same as the source (within 2%). The optional **vivid colour** setting raises saturation by 20% (or a percentage you type); you can watch a 15-second side-by-side sample before deciding.
 - **Brightness:** the model made light tones 3-4 levels brighter; the tool corrects this to match the source.
 
+### Second model: Adore (for 1080p)
+
+Besides the default model, the tool can use [Adore by renarchi](https://github.com/renarchi/Re-SISR). It only upscales 2x, so 480p and 720p sources do not reach 4K with it; use the default model for those.
+
+Same 1-minute 1080p clip (1439 frames, *Miss Kobayashi's Dragon Maid* S2), RX 9070 XT, x264 medium CRF 16 encoding included:
+
+| | Duplicate skipping on | Duplicate skipping off | File (skipping on) |
+|---|---|---|---|
+| `animevideov3` (default) | 31.5 fps | 24.4 fps | 92 MB |
+| **Adore** | **34.3 fps** | **32.8 fps** | 100 MB |
+
+Not measured on a full episode yet.
+
+![Source, animevideov3 and Adore](kareler/karsilastirma/adore.jpg)
+
+- **Adore:** thinner lines, closer to the source; some compression artifacts and jagged diagonal edges remain.
+- **animevideov3:** thicker, sharper lines and better artifact removal; it flattens fine textures a little.
+- In motion we could not see a difference by eye. In two blind side-by-side checks with the sides swapped, an AI model (Gemini 4 Neon) picked `animevideov3` as sharper and cleaner both times. In short: **Adore is the fast option, `animevideov3` the quality option.**
+- Fallin (fp16), the same author's earlier model, did not work on DirectML: no error, but it enlarged the picture without improving it.
+
 ### Limits
 
 Tested only on Windows with an RX 9070 XT. DirectML should also work on NVIDIA and Intel cards, but we haven't tried. HDR and variable-frame-rate videos are not supported; if a constant-rate video is only missing a few frames, the previous frame fills each gap.
@@ -408,14 +428,15 @@ tools\ffmpeg\bin\ffprobe.exe
 1. Run `directml_kur.bat` once ("kur" = install). It downloads Python, ONNX Runtime DirectML and NumPy from python.org and PyPI, verifies their SHA-256 hashes and unpacks them into this folder only (`tools\python`); nothing is installed system-wide.
 2. Drag a video (or several) onto `directml_buyut.bat`.
 
-- **First question, scale (*Olcek*):** Enter = automatic (x4 up to 600 lines, x3 up to 800, x2 above that).
-- **Second question, skip repeated frames?** Enter or E = yes (faster), H = no, upscale every frame.
-- **Third question, see a 15-second sample first?** With E, it upscales 15 seconds from the middle of the video with your settings (~15 s on an RX 9070 XT) and opens them in your player: source colours on the left, vivid on the right. After watching, you decide: `K` = source colours, `C` = vivid, a number from `5` to `50` = a new sample at that percentage, `I` = cancel. With several videos, the sample comes from the first one and the choice applies to all.
+- **First question, model:** Enter or 1 = `animevideov3`, 2 = Adore (thin lines, 2x only, so the scale question is skipped). Without the question: `-Model adore`. Adore outputs get `_adore` in the file name.
+- **Second question, scale (*Olcek*):** Enter = automatic (x4 up to 600 lines, x3 up to 800, x2 above that).
+- **Third question, skip repeated frames?** Enter or E = yes (faster), H = no, upscale every frame.
+- **Fourth question, see a 15-second sample first?** With E, it upscales 15 seconds from the middle of the video with your settings (~15 s on an RX 9070 XT) and opens them in your player: source colours on the left, vivid on the right. After watching, you decide: `K` = source colours, `C` = vivid, a number from `5` to `50` = a new sample at that percentage, `I` = cancel. With several videos, the sample comes from the first one and the choice applies to all.
 - **Without a sample, make colours 20% more vivid?** Enter or H = no, keep the source colours; E = yes. Vivid outputs get `_canli` in the file name (`_canli35` and so on at other percentages).
-- Without questions: `directml_buyut.bat -Olcek 0 -Atla e -Canli h episode.mkv` (`e` = yes, `h` = no; `-Canli` also takes a percentage from 0 to 50)
+- Without questions: `directml_buyut.bat -Model animevideov3 -Olcek 0 -Atla e -Canli h episode.mkv` (`e` = yes, `h` = no; `-Canli` also takes a percentage from 0 to 50)
 - Audio is copied. For `.mkv` sources, subtitles and attachments are copied too; it warns about subtitles that can't go into `.mp4`.
 - Output is `output\<name>_directml_x2.mp4`; existing outputs are not overwritten. If the frame count or timing doesn't match the source, it doesn't print `[TAMAM]` ("done") and deletes the partial file.
-- The files in `modeller\` were generated from Real-ESRGAN's official weights with `model_yap.py`.
+- In `modeller\`, the `animevideov3` files were generated from Real-ESRGAN's official weights with `model_yap.py`, and the `adore` files from Adore's official release with `adore_yap.py`.
 
 If you'd rather not use DirectML, `betikler/video2x_hizli.ps1` works with the Video2X folder layout: `powershell -ExecutionPolicy Bypass -File video2x_hizli.ps1 -Girdi episode.mkv -Cikti episode_4k.mkv` (`-Girdi` = input, `-Cikti` = output)
 
@@ -450,6 +471,6 @@ Put `betikler/video_buyut.bat` in the Real-ESRGAN folder (next to `realesrgan-nc
 
 ## License
 
-The scripts and text are shared under the [MIT license](LICENSE): you may use, modify and distribute them. The anime frames are not covered by this license. Video2X, the Real-ESRGAN program and FFmpeg are not included in the repository and are subject to their own licenses. The models in `betikler/directml/modeller` are converted from the Real-ESRGAN weights and are under the [BSD-3-Clause license](betikler/directml/modeller/LISANS-Real-ESRGAN.txt).
+The scripts and text are shared under the [MIT license](LICENSE): you may use, modify and distribute them. The anime frames are not covered by this license. Video2X, the Real-ESRGAN program and FFmpeg are not included in the repository and are subject to their own licenses. The `animevideov3` models in `betikler/directml/modeller` are converted from the Real-ESRGAN weights and are under the [BSD-3-Clause license](betikler/directml/modeller/LISANS-Real-ESRGAN.txt). The `adore` models are by **renarchi** and are under [CC BY-NC-SA 4.0](betikler/directml/modeller/LISANS-Adore.txt): no commercial use.
 
 The frames are from the anime "Super no Ura de Yani Suu Futari", "Naruto Shippuuden: Sunny Side Battle", "Bleach" and "Kono Oto Tomare!" and are for technical comparison only; the rights belong to their owners. There are no videos in this repository.
